@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cleanup-worker
+  namespace: career-autopilot
+  labels: &id001
+    app: cleanup-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cleanup-worker
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: cleanup-worker
+        image: career-autopilot/cleanup-worker:latest
+        envFrom:
+        - configMapRef:
+            name: platform-config
+        - secretRef:
+            name: platform-secrets
+        resources:
+          requests:
+            cpu: 100m
+            memory: 192Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+      terminationGracePeriodSeconds: 30

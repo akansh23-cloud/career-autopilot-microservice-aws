@@ -1,0 +1,25 @@
+openapi: 3.0.3
+info: { title: patent-service, version: 1.0.0, description: "Patent OS: readiness assessment, idea generation/tracking/verification, prior-art workspace, disclosure, patent-to-project conversion, and the Innovation & Patent Intelligence OS. Scores are deterministic; AI enriches prose only. Byte-compatible with monolith routes." }
+paths:
+  /api/patent/assess: { post: { summary: Deterministic patent-readiness assessment (AI narrative optional), responses: { "200": { description: "{ok,assessment,...,disclaimer}" }, "401": { description: auth_required } } } }
+  /api/patent/records: { get: { summary: List legacy patent records, responses: { "200": { description: "{ok,records,db}" }, "401": { description: auth_required } } }, post: { summary: Save a patent record, responses: { "200": { description: "{ok,id,...}" }, "401": { description: auth_required } } } }
+  /api/patent/records/{id}: { delete: { summary: Delete a patent record, responses: { "200": { description: "{ok,db}" }, "401": { description: auth_required } } } }
+  /api/patent/dashboard: { get: { summary: Legacy patent dashboard, responses: { "200": { description: "{ok,...,db}" }, "401": { description: auth_required } } } }
+  /api/patents/dashboard: { get: { summary: Patent OS dashboard (totals, pipeline, activity, next actions, memory), responses: { "200": { description: "{ok,...}" }, "401": { description: auth_required } } } }
+  /api/patents/ideas/generate: { post: { summary: Generate patent ideas (AI → deterministic engine), responses: { "200": { description: "{ok,ideas,usedAI,source,disclaimer,db}" }, "401": { description: auth_required } } } }
+  /api/patents/ideas: { get: { summary: List my patent ideas, responses: { "200": { description: "{ok,ideas,db}" }, "401": { description: auth_required } } } }
+  /api/patents/ideas/{id}: { get: { summary: Get idea, responses: { "200": { description: ok }, "401": { description: auth_required } } }, patch: { summary: Update idea, responses: { "200": { description: ok } } }, delete: { summary: Archive/delete idea, responses: { "200": { description: ok } } } }
+  /api/patents/ideas/{id}/strengthen: { post: { summary: Strengthen idea (deterministic + optional AI), responses: { "200": { description: ok } } } }
+  /api/patents/ideas/{id}/score: { post: { summary: Re-score idea (deterministic), responses: { "200": { description: ok } } } }
+  /api/patents/ideas/{id}/prior-art-plan: { post: { summary: Prior-art search plan, responses: { "200": { description: ok } } } }
+  /api/patents/ideas/{id}/prior-art: { post: { summary: Add prior-art record, responses: { "200": { description: ok } } }, get: { summary: List prior-art records, responses: { "200": { description: ok } } } }
+  /api/patents/prior-art/{recordId}: { delete: { summary: Delete prior-art record, responses: { "200": { description: ok } } } }
+  /api/patents/ideas/{id}/disclosure: { post: { summary: Generate invention disclosure (not a filing), responses: { "200": { description: ok } } }, get: { summary: Get disclosure, responses: { "200": { description: ok } } } }
+  /api/patents/ideas/{id}/convert-to-project: { post: { summary: Convert idea to project payload, responses: { "200": { description: ok } } } }
+  /api/patents/ideas/{id}/feedback: { post: { summary: Record idea feedback (feedbackType required), responses: { "200": { description: ok }, "400": { description: validation_error } } } }
+  /api/patents/pipeline: { get: { summary: Pipeline view, responses: { "200": { description: ok } } } }
+  /api/patents/activity: { get: { summary: Activity log, responses: { "200": { description: ok } } } }
+  /api/patents/disclosures: { get: { summary: Disclosures list, responses: { "200": { description: ok } } } }
+  /api/problem-intelligence/{op}: { post: { summary: "Innovation & Patent Intelligence OS (discover/clusters/projects + per-project build-blueprint, prior-art, ip-readiness, convert-to-patent/project, simplify, disclosure, etc.); GET /config", responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

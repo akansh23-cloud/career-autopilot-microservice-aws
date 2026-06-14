@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-orchestrator-service
+  namespace: career-autopilot
+  labels: &id001
+    app: ai-orchestrator-service
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-orchestrator-service
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: ai-orchestrator-service
+        image: career-autopilot/ai-orchestrator-service:latest
+        envFrom:
+        - configMapRef:
+            name: platform-config
+        - secretRef:
+            name: platform-secrets
+        resources:
+          requests:
+            cpu: 100m
+            memory: 192Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        env:
+        - name: AI_ORCHESTRATOR_SERVICE_PORT
+          value: '4016'
+        ports:
+        - containerPort: 4016
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 4016
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 4016
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-orchestrator-service
+  namespace: career-autopilot
+spec:
+  selector:
+    app: ai-orchestrator-service
+  ports:
+  - port: 4016
+    targetPort: 4016

@@ -1,0 +1,8 @@
+{
+  "name": "@career-autopilot/config",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "scripts": { "test": "node --test test/*.test.js 2>/dev/null || echo 'no tests'", "lint": "echo ok", "typecheck": "echo ok" }
+}

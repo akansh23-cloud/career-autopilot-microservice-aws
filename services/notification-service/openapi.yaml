@@ -1,0 +1,7 @@
+openapi: 3.0.3
+info: { title: notification-service, version: 1.0.0, description: "Owns notification DELIVERY logic + the (worker,eventId) idempotency guard consumed by notification-worker. The monolith never had notification HTTP routes, so this service exposes only an operator-facing outbox/delivery health surface — no fabricated product endpoints. Delivery happens asynchronously off the transactional outbox." }
+paths:
+  /internal/notifications/health: { get: { summary: "Outbox + delivery health (counts by status, handled events, collections). Optional x-internal-token guard. No secrets.", responses: { "200": { description: "{ok,dbEnabled,handledEvents,collections,outbox?,deliveries?,degraded?}" }, "401": { description: internal_auth_required } } } }
+  /internal/notifications/dead-letter: { get: { summary: "List parked dead-letter deliveries (worker,eventId,attempts,lastError).", parameters: [{ name: limit, in: query, schema: { type: integer } }], responses: { "200": { description: "{ok,deadLetter[]}" }, "401": { description: internal_auth_required } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

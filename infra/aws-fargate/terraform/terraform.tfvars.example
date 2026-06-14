@@ -1,0 +1,84 @@
+aws_region       = "ap-south-1"
+project          = "career-autopilot"
+environment      = "prod"
+image_tag        = "latest"
+frontend_origin  = "https://your-frontend-domain.com"
+allowed_origins  = ""
+certificate_arn  = ""
+
+enable_optional_workers = false
+
+# Only include secret keys that exist in secrets_json. Missing JSON keys cause ECS task startup failure.
+# For a minimal first deployment, keep only MONGODB_URI, SESSION_SECRET, JWT_SECRET.
+secret_keys = [
+  "MONGODB_URI",
+  "SESSION_SECRET",
+  "JWT_SECRET",
+  "GOOGLE_CLIENT_ID",
+  "GOOGLE_CLIENT_SECRET",
+  "GOOGLE_REDIRECT_URI",
+  "RAZORPAY_KEY_ID",
+  "RAZORPAY_KEY_SECRET",
+  "RAZORPAY_WEBHOOK_SECRET",
+  "ANTHROPIC_API_KEY",
+  "ANTHROPIC_MODEL",
+  "GEMINI_API_KEY",
+  "GEMINI_MODEL",
+  "OPENAI_API_KEY",
+  "OPENAI_BASE_URL",
+  "OPENAI_MODEL",
+  "RAPIDAPI_KEY",
+  "RAPIDAPI_HOST",
+  "HUNTER_API_KEY",
+  "PEOPLEDATALABS_API_KEY",
+  "GITHUB_TOKEN",
+  "GITHUB_CLIENT_ID",
+  "GITHUB_CLIENT_SECRET",
+  "GITHUB_OAUTH_CALLBACK_URL",
+  "GITHUB_APP_ID",
+  "GITHUB_APP_NAME",
+  "GITHUB_APP_CLIENT_ID",
+  "GITHUB_APP_CLIENT_SECRET",
+  "GITHUB_APP_PRIVATE_KEY",
+  "GITHUB_APP_WEBHOOK_SECRET",
+  "OAUTH_TOKEN_ENCRYPTION_KEY",
+  "INTERNAL_API_TOKEN",
+  "NOTIFY_WEBHOOK_URL"
+]
+
+# Replace with real values before terraform apply, or create/update the secret manually in AWS Console.
+secrets_json = jsonencode({
+  MONGODB_URI                = "mongodb+srv://user:password@cluster.mongodb.net/careerautopilot?retryWrites=true&w=majority"
+  SESSION_SECRET             = "replace-with-64-char-random-secret"
+  JWT_SECRET                 = "replace-with-64-char-random-secret"
+  GOOGLE_CLIENT_ID           = ""
+  GOOGLE_CLIENT_SECRET       = ""
+  GOOGLE_REDIRECT_URI        = "https://api.your-domain.com/auth/google/callback"
+  RAZORPAY_KEY_ID            = ""
+  RAZORPAY_KEY_SECRET        = ""
+  RAZORPAY_WEBHOOK_SECRET    = ""
+  ANTHROPIC_API_KEY          = ""
+  ANTHROPIC_MODEL            = ""
+  GEMINI_API_KEY             = ""
+  GEMINI_MODEL               = ""
+  OPENAI_API_KEY             = ""
+  OPENAI_BASE_URL            = ""
+  OPENAI_MODEL               = ""
+  RAPIDAPI_KEY               = ""
+  RAPIDAPI_HOST              = ""
+  HUNTER_API_KEY             = ""
+  PEOPLEDATALABS_API_KEY     = ""
+  GITHUB_TOKEN               = ""
+  GITHUB_CLIENT_ID           = ""
+  GITHUB_CLIENT_SECRET       = ""
+  GITHUB_OAUTH_CALLBACK_URL  = "https://api.your-domain.com/api/integrations/github/callback"
+  GITHUB_APP_ID              = ""
+  GITHUB_APP_NAME            = ""
+  GITHUB_APP_CLIENT_ID       = ""
+  GITHUB_APP_CLIENT_SECRET   = ""
+  GITHUB_APP_PRIVATE_KEY     = ""
+  GITHUB_APP_WEBHOOK_SECRET  = ""
+  OAUTH_TOKEN_ENCRYPTION_KEY = "replace-with-32-byte-base64-or-hex-secret"
+  INTERNAL_API_TOKEN         = "replace-with-internal-random-token"
+  NOTIFY_WEBHOOK_URL         = ""
+})

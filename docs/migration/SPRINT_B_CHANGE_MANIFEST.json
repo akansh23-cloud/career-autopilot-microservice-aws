@@ -1,0 +1,252 @@
+{
+  "sprint": "B",
+  "title": "Monolith \u2192 microservices extraction (6 services)",
+  "generatedAt": "2026-06-13",
+  "guarantees": {
+    "verbatimHandlers": true,
+    "noBehaviorChange": true,
+    "noCollectionRename": true,
+    "monolithByteIdentical": true,
+    "perServiceRollback": "unset *_SERVICE_URL",
+    "globalRollback": "FORCE_MONOLITH=1"
+  },
+  "servicesCompleted": [
+    {
+      "name": "project-service",
+      "port": 4006,
+      "status": "migrated"
+    },
+    {
+      "name": "marketplace-service",
+      "port": 4007,
+      "status": "migrated"
+    },
+    {
+      "name": "patent-service",
+      "port": 4008,
+      "status": "migrated"
+    },
+    {
+      "name": "integrations-service",
+      "port": 4011,
+      "status": "migrated"
+    },
+    {
+      "name": "ai-orchestrator-service",
+      "port": 4016,
+      "status": "migrated"
+    },
+    {
+      "name": "notification-service",
+      "port": 4015,
+      "status": "migrated(no-product-routes)"
+    }
+  ],
+  "routeOwnershipChanges": [
+    {
+      "prefix": "/api/skills",
+      "from": "marketplace",
+      "to": "project",
+      "reason": "monolith /api/skills reads project skill-XP ledger (getSkillXpSummary/getVerifiedSkills)"
+    },
+    {
+      "prefix": "/api/projects|/api/project-builder|/api/project-intelligence|/api/workspace|/api/architecture|/api/creator",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/marketplace|/api/network|/api/recruiter|/api/readiness",
+      "service": "marketplace",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/patent|/api/patents|/api/problem-intelligence",
+      "service": "patent",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/integrations",
+      "service": "integrations",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/ai",
+      "service": "aiOrchestrator",
+      "status": "migrated"
+    }
+  ],
+  "routesLeftOnMonolith": [
+    "/api/admin/*",
+    "/api/resume",
+    "/api/templates",
+    "/jobs",
+    "/api/jobs",
+    "/opportunities",
+    "/api/applications",
+    "/dashboard",
+    "/contacts",
+    "/api/intelligence",
+    "/api/inspirations",
+    "/api/roadmaps",
+    "/api/projects/analyze-github (project-owned public verify, distinct from integrations)",
+    "/api/templates/analyze-custom-template"
+  ],
+  "newSharedPackage": {
+    "name": "@career-autopilot/legacy-engines",
+    "purpose": "byte-identical copy of monolith server/ engine tree; one Mongo pool via legacy-compat/db shim"
+  },
+  "filesAuthoredThisSprint": [
+    "services/ai-orchestrator-service/README.md",
+    "services/ai-orchestrator-service/openapi.yaml",
+    "services/ai-orchestrator-service/package.json",
+    "services/ai-orchestrator-service/src/api/http/aiGateway.routes.js",
+    "services/ai-orchestrator-service/src/api/http/aiProxy.routes.js",
+    "services/ai-orchestrator-service/src/app.js",
+    "services/ai-orchestrator-service/src/application/services/aiOrchestrator.js",
+    "services/ai-orchestrator-service/test/contract/ai-orchestrator.contract.test.js",
+    "services/integrations-service/README.md",
+    "services/integrations-service/openapi.yaml",
+    "services/integrations-service/package.json",
+    "services/integrations-service/src/api/http/githubIntegration.routes.js",
+    "services/integrations-service/src/app.js",
+    "services/integrations-service/src/infrastructure/repositories/githubRepository.js",
+    "services/integrations-service/test/contract/integrations.contract.test.js",
+    "services/marketplace-service/README.md",
+    "services/marketplace-service/openapi.yaml",
+    "services/marketplace-service/package.json",
+    "services/marketplace-service/src/api/http/marketplaceCore.routes.js",
+    "services/marketplace-service/src/app.js",
+    "services/marketplace-service/src/infrastructure/repositories/marketplaceRepository.js",
+    "services/marketplace-service/test/contract/marketplace.contract.test.js",
+    "services/notification-service/README.md",
+    "services/notification-service/openapi.yaml",
+    "services/notification-service/package.json",
+    "services/notification-service/src/api/http/notifications.routes.js",
+    "services/notification-service/src/app.js",
+    "services/notification-service/src/domain/deliveryService.js",
+    "services/notification-service/src/domain/idempotency.js",
+    "services/notification-service/src/domain/index.js",
+    "services/notification-service/src/domain/notificationHandlers.js",
+    "services/notification-service/src/domain/outboxHealth.js",
+    "services/notification-service/test/contract/notification.contract.test.js",
+    "services/patent-service/README.md",
+    "services/patent-service/openapi.yaml",
+    "services/patent-service/package.json",
+    "services/patent-service/src/api/http/patentCore.routes.js",
+    "services/patent-service/src/app.js",
+    "services/patent-service/src/infrastructure/repositories/patentRepository.js",
+    "services/patent-service/test/contract/patent.contract.test.js",
+    "services/project-service/README.md",
+    "services/project-service/openapi.yaml",
+    "services/project-service/package.json",
+    "services/project-service/src/api/http/projectCore.routes.js",
+    "services/project-service/src/app.js",
+    "services/project-service/src/infrastructure/repositories/projectRepository.js",
+    "services/project-service/test/contract/project.contract.test.js"
+  ],
+  "shellFilesPresentBefore": [
+    "services/ai-orchestrator-service/Dockerfile",
+    "services/ai-orchestrator-service/src/server.js",
+    "services/integrations-service/Dockerfile",
+    "services/integrations-service/src/server.js",
+    "services/marketplace-service/Dockerfile",
+    "services/marketplace-service/src/server.js",
+    "services/notification-service/Dockerfile",
+    "services/notification-service/src/server.js",
+    "services/patent-service/Dockerfile",
+    "services/patent-service/src/server.js",
+    "services/project-service/Dockerfile",
+    "services/project-service/src/server.js"
+  ],
+  "infraChanged": [
+    "apps/bff/src/routes.js",
+    "apps/bff/test/bff.test.js",
+    "infra/docker-compose/local.yml",
+    "infra/k8s/base/config.yaml",
+    ".github/workflows/ci.yml",
+    "workers/notification-worker/src/index.js",
+    "workers/notification-worker/package.json",
+    "workers/notification-worker/Dockerfile"
+  ],
+  "envVarsAdded": {
+    "serviceUrls": [
+      "PROJECT_SERVICE_URL",
+      "MARKETPLACE_SERVICE_URL",
+      "PATENT_SERVICE_URL",
+      "INTEGRATIONS_SERVICE_URL",
+      "AI_ORCHESTRATOR_SERVICE_URL",
+      "NOTIFICATION_SERVICE_URL"
+    ],
+    "github": [
+      "GITHUB_TOKEN",
+      "GITHUB_CLIENT_ID",
+      "GITHUB_CLIENT_SECRET",
+      "GITHUB_OAUTH_CALLBACK_URL",
+      "GITHUB_OAUTH_SCOPES",
+      "GITHUB_APP_ID",
+      "GITHUB_APP_NAME",
+      "GITHUB_APP_CLIENT_ID",
+      "GITHUB_APP_CLIENT_SECRET",
+      "GITHUB_APP_PRIVATE_KEY",
+      "GITHUB_APP_WEBHOOK_SECRET",
+      "GITHUB_APP_INSTALLATION_CALLBACK_URL",
+      "OAUTH_TOKEN_ENCRYPTION_KEY"
+    ],
+    "ai": [
+      "AI_PROVIDER",
+      "AI_MODEL",
+      "ANTHROPIC_MODEL",
+      "GEMINI_API_KEY",
+      "GEMINI_MODEL",
+      "OPENAI_API_KEY",
+      "OPENAI_BASE_URL",
+      "OPENAI_MODEL",
+      "AI_ORCHESTRATOR_TIMEOUT_MS",
+      "AI_ORCHESTRATOR_MAX_RETRIES"
+    ],
+    "guardsAndTuning": [
+      "INTERNAL_API_TOKEN",
+      "NOTIFICATION_MAX_ATTEMPTS",
+      "NOTIFY_WEBHOOK_URL"
+    ]
+  },
+  "notificationIdempotency": {
+    "collection": "notification_deliveries",
+    "uniqueIndex": {
+      "worker": 1,
+      "eventId": 1
+    },
+    "statuses": [
+      "processing",
+      "delivered",
+      "dead_letter"
+    ],
+    "maxAttemptsEnv": "NOTIFICATION_MAX_ATTEMPTS(default 8)",
+    "sharedWithWorker": true
+  },
+  "tests": {
+    "contractSuites": {
+      "project-service": "7/7",
+      "marketplace-service": "7/7",
+      "patent-service": "7/7",
+      "integrations-service": "7/7",
+      "ai-orchestrator-service": "7/7",
+      "notification-service": "7/7"
+    },
+    "sprintBTotal": "42/42",
+    "regression": {
+      "bff": "10/10",
+      "auth-service": "4/4",
+      "admin-ops-service": "4/4",
+      "billing-service": "4/4",
+      "event-bus": "2/2"
+    },
+    "executedInSandbox": true
+  },
+  "knownLimitations": [
+    "Exactly-once notification delivery impossible without distributed txns; dead-letter design used.",
+    "AI token/cost usage reported as null (legacy clients are text-only).",
+    "ANTHROPIC_MODEL/GEMINI_MODEL/OPENAI_MODEL are new optional overrides (monolith used AI_MODEL only).",
+    "Full pnpm build/lint/typecheck run in CI, not in the sandbox (no pnpm/lockfile)."
+  ]
+}

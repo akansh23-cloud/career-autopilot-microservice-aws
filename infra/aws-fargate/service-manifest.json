@@ -1,0 +1,62 @@
+{
+  "project": "career-autopilot",
+  "environment": "prod",
+  "region": "ap-south-1",
+  "privateDnsNamespace": "career-autopilot.local",
+  "requiredRuntimeComponents": [
+    {
+      "name": "bff",
+      "type": "public-service",
+      "dockerfile": "apps/bff/Dockerfile",
+      "context": ".",
+      "port": 8080,
+      "healthPath": "/health",
+      "cpu": 512,
+      "memory": 1024,
+      "desiredCount": 2,
+      "exposedByAlb": true
+    },
+    {
+      "name": "monolith",
+      "type": "private-service",
+      "dockerfile": "legacy/monolith/Dockerfile",
+      "context": "legacy/monolith",
+      "port": 3000,
+      "healthPath": "/health",
+      "cpu": 512,
+      "memory": 1024,
+      "desiredCount": 1,
+      "cloudMapName": "monolith"
+    },
+    { "name": "auth-service", "type": "private-service", "dockerfile": "services/auth-service/Dockerfile", "context": ".", "port": 4001, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "auth-service" },
+    { "name": "profile-service", "type": "private-service", "dockerfile": "services/profile-service/Dockerfile", "context": ".", "port": 4002, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "profile-service" },
+    { "name": "resume-service", "type": "private-service", "dockerfile": "services/resume-service/Dockerfile", "context": ".", "port": 4003, "healthPath": "/healthz", "cpu": 512, "memory": 1024, "desiredCount": 1, "cloudMapName": "resume-service" },
+    { "name": "jobs-service", "type": "private-service", "dockerfile": "services/jobs-service/Dockerfile", "context": ".", "port": 4004, "healthPath": "/healthz", "cpu": 512, "memory": 1024, "desiredCount": 1, "cloudMapName": "jobs-service" },
+    { "name": "tracker-service", "type": "private-service", "dockerfile": "services/tracker-service/Dockerfile", "context": ".", "port": 4005, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "tracker-service" },
+    { "name": "project-service", "type": "private-service", "dockerfile": "services/project-service/Dockerfile", "context": ".", "port": 4006, "healthPath": "/healthz", "cpu": 512, "memory": 1024, "desiredCount": 1, "cloudMapName": "project-service" },
+    { "name": "marketplace-service", "type": "private-service", "dockerfile": "services/marketplace-service/Dockerfile", "context": ".", "port": 4007, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "marketplace-service" },
+    { "name": "patent-service", "type": "private-service", "dockerfile": "services/patent-service/Dockerfile", "context": ".", "port": 4008, "healthPath": "/healthz", "cpu": 512, "memory": 1024, "desiredCount": 1, "cloudMapName": "patent-service" },
+    { "name": "career-intelligence-service", "type": "private-service", "dockerfile": "services/career-intelligence-service/Dockerfile", "context": ".", "port": 4009, "healthPath": "/healthz", "cpu": 512, "memory": 1024, "desiredCount": 1, "cloudMapName": "career-intelligence-service" },
+    { "name": "outreach-service", "type": "private-service", "dockerfile": "services/outreach-service/Dockerfile", "context": ".", "port": 4010, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "outreach-service" },
+    { "name": "integrations-service", "type": "private-service", "dockerfile": "services/integrations-service/Dockerfile", "context": ".", "port": 4011, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "integrations-service" },
+    { "name": "billing-service", "type": "private-service", "dockerfile": "services/billing-service/Dockerfile", "context": ".", "port": 4012, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "billing-service" },
+    { "name": "support-service", "type": "private-service", "dockerfile": "services/support-service/Dockerfile", "context": ".", "port": 4013, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "support-service" },
+    { "name": "admin-ops-service", "type": "private-service", "dockerfile": "services/admin-ops-service/Dockerfile", "context": ".", "port": 4014, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "admin-ops-service" },
+    { "name": "notification-service", "type": "private-service", "dockerfile": "services/notification-service/Dockerfile", "context": ".", "port": 4015, "healthPath": "/healthz", "cpu": 256, "memory": 512, "desiredCount": 1, "cloudMapName": "notification-service" },
+    { "name": "ai-orchestrator-service", "type": "private-service", "dockerfile": "services/ai-orchestrator-service/Dockerfile", "context": ".", "port": 4016, "healthPath": "/healthz", "cpu": 512, "memory": 1024, "desiredCount": 1, "cloudMapName": "ai-orchestrator-service" },
+    { "name": "notification-worker", "type": "worker", "dockerfile": "workers/notification-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 1 },
+    { "name": "cleanup-worker", "type": "worker", "dockerfile": "workers/cleanup-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 1 }
+  ],
+  "optionalWorkers": [
+    { "name": "ai-worker", "type": "worker", "dockerfile": "workers/ai-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "document-parser-worker", "type": "worker", "dockerfile": "workers/document-parser-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "github-sync-worker", "type": "worker", "dockerfile": "workers/github-sync-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "job-refresh-worker", "type": "worker", "dockerfile": "workers/job-refresh-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "job-verification-worker", "type": "worker", "dockerfile": "workers/job-verification-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "prior-art-worker", "type": "worker", "dockerfile": "workers/prior-art-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "project-package-worker", "type": "worker", "dockerfile": "workers/project-package-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "resume-analysis-worker", "type": "worker", "dockerfile": "workers/resume-analysis-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "resume-export-worker", "type": "worker", "dockerfile": "workers/resume-export-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 },
+    { "name": "starter-pack-worker", "type": "worker", "dockerfile": "workers/starter-pack-worker/Dockerfile", "context": ".", "cpu": 256, "memory": 512, "desiredCount": 0 }
+  ]
+}

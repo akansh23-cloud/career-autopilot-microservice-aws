@@ -1,0 +1,7 @@
+openapi: 3.0.3
+info: { title: tracker-service, version: 1.0.0, description: "Per-user application tracker dashboard (funnel saved/applied/interview/offer, weekly series, resume score, outreach + recruiter replies) and the deterministic application-package generator. User-scoped reads over the same MongoDB collections as the monolith. Paths and shapes are byte-compatible." }
+paths:
+  /dashboard/summary: { get: { summary: Per-user dashboard summary (demo users get flagged sample data; DB off → zeros) — auth, responses: { "200": { description: "{ok,demo,dbEnabled,summary{resumeScore,funnel,weekly,activity,matches,...}}" }, "401": { description: auth_required }, "500": { description: dashboard_summary_failed (still returns empty summary) } } } }
+  /api/applications/package: { post: { summary: "Deterministic application package for one job (auth, generationLimiter, validated). Optional AI tone polish (enrich:true) never adds facts.", responses: { "200": { description: "{ok,package,db}" }, "400": { description: invalid body }, "401": { description: auth_required }, "500": { description: package_failed } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness (DB ping when enabled), responses: { "200": { description: ready }, "503": { description: not ready } } } }

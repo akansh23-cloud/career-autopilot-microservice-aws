@@ -1,0 +1,30 @@
+# Skeleton values — the rendered objects mirror infra/k8s. Per-component
+# image/replica/resource overrides go here as charts are fleshed out.
+namespace: career-autopilot
+image:
+  registry: ""          # e.g. <account>.dkr.ecr.<region>.amazonaws.com
+  tag: latest
+ingress:
+  host: app.example.com
+  tlsSecret: platform-tls
+components:
+  bff: { replicas: 2, port: 8080 }
+  monolith: { replicas: 2, port: 3000 }
+  auth-service: { replicas: 2, port: 4001 }
+  profile-service: { replicas: 2, port: 4002 }
+  resume-service: { replicas: 2, port: 4003 }
+  jobs-service: { replicas: 2, port: 4004 }
+  tracker-service: { replicas: 2, port: 4005 }
+  project-service: { replicas: 2, port: 4006 }
+  marketplace-service: { replicas: 2, port: 4007 }
+  patent-service: { replicas: 2, port: 4008 }
+  career-intelligence-service: { replicas: 2, port: 4009 }
+  outreach-service: { replicas: 2, port: 4010 }
+  integrations-service: { replicas: 2, port: 4011 }
+  billing-service: { replicas: 2, port: 4012 }
+  support-service: { replicas: 2, port: 4013 }
+  admin-ops-service: { replicas: 2, port: 4014 }
+  notification-service: { replicas: 2, port: 4015 }
+  ai-orchestrator-service: { replicas: 2, port: 4016 }
+  notification-worker: { replicas: 1 }
+  cleanup-worker: { replicas: 1 }

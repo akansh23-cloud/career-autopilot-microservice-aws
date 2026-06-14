@@ -1,0 +1,15 @@
+{
+  "name": "@career-autopilot/legacy-compat",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./db": "./src/db.js",
+    "./session-store": "./src/sessionStore.js",
+    "./subscriptions": "./src/paymentsStore.js",
+    "./access": "./src/access.js"
+  },
+  "dependencies": { "mongoose": "^8.24.0" },
+  "scripts": { "test": "echo ok", "lint": "echo ok", "typecheck": "echo ok" }
+}

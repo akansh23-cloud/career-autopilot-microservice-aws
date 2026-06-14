@@ -1,0 +1,139 @@
+{
+  "sprint": "A-cleanup",
+  "title": "Sprint A cleanup: port consistency, CSRF in contract tests, BFF frontend packaging, doc truth, reproducible installs",
+  "generatedAt": "2026-06-13T20:47:16Z",
+  "node": "v22.22.2",
+  "monolith": {
+    "path": "legacy/monolith/server.js",
+    "sha256": "f0453819d86c71a54ac9732e5062065992318a60cd7211b6eb39b79795ef6ebf",
+    "byteIdentical": true,
+    "note": "server.js untouched; only legacy/monolith/Dockerfile (build infra) changed to npm ci."
+  },
+  "changedFiles": [
+    ".github/workflows/ci.yml",
+    "README.md",
+    "apps/bff/Dockerfile",
+    "apps/bff/test/bff.test.js",
+    "docs/migration/API_COMPATIBILITY_MATRIX.md",
+    "docs/migration/FEATURE_INVENTORY.md",
+    "docs/migration/MIGRATION_REPORT.md",
+    "docs/migration/ROUTE_INVENTORY.md",
+    "docs/migration/SPRINT_A_CHANGE_MANIFEST.json",
+    "docs/migration/SPRINT_A_MIGRATION_REPORT.md",
+    "infra/docker-compose/local.yml",
+    "infra/helm/career-autopilot/values.yaml",
+    "infra/k8s/README.md",
+    "infra/k8s/base/config.yaml",
+    "legacy/monolith/Dockerfile",
+    "services/career-intelligence-service/README.md",
+    "services/career-intelligence-service/test/contract/careerIntelligence.contract.test.js",
+    "services/jobs-service/test/contract/jobs.contract.test.js",
+    "services/outreach-service/README.md",
+    "services/outreach-service/test/contract/contacts.contract.test.js",
+    "services/resume-service/test/contract/resume.contract.test.js",
+    "services/tracker-service/test/contract/tracker.contract.test.js"
+  ],
+  "newFiles": [
+    "docs/migration/SPRINT_A_CLEANUP_REPORT.md",
+    "docs/migration/SPRINT_A_CLEANUP_MANIFEST.json"
+  ],
+  "fixes": {
+    "P0-1_ports": {
+      "summary": "career-intelligence 4006\u21924009, outreach 4007\u21924010 made consistent everywhere.",
+      "canonicalPorts": {
+        "resume": 4003,
+        "jobs": 4004,
+        "tracker": 4005,
+        "project": 4006,
+        "marketplace": 4007,
+        "patent": 4008,
+        "career-intelligence": 4009,
+        "outreach": 4010,
+        "integrations": 4011,
+        "billing": 4012,
+        "support": 4013,
+        "admin-ops": 4014,
+        "ai-orchestrator": 4015,
+        "notification": 4016
+      },
+      "filesTouched": [
+        "infra/docker-compose/local.yml",
+        "infra/k8s/base/config.yaml",
+        "infra/helm/career-autopilot/values.yaml",
+        ".github/workflows/ci.yml",
+        "services/career-intelligence-service/README.md",
+        "services/outreach-service/README.md",
+        "docs/migration/SPRINT_A_MIGRATION_REPORT.md",
+        "docs/migration/SPRINT_A_CHANGE_MANIFEST.json",
+        "apps/bff/test/bff.test.js"
+      ],
+      "alreadyCorrect": [
+        "service src/server.js defaults",
+        "infra/k8s/components/*.yaml",
+        "docs/migration/ENVIRONMENT_VARIABLES.md"
+      ],
+      "testAdded": "apps/bff/test/bff.test.js: canonical-port map asserts CI=4009, outreach=4010, and every routed service: has a SERVICE_ENV URL entry.",
+      "knownDiscrepancyOutOfScope": "Task canonical lists ai-orchestrator=4015 / notification=4016, but the repo's Sprint B shells use ai-orchestrator=4016 / notification=4015 (internally consistent). Left unchanged \u2014 Sprint B is out of scope; flagged for the Sprint B owner."
+    },
+    "P0-2_csrf": {
+      "summary": "Contract tests now send the ca_csrf cookie + matching x-csrf-token header on every authenticated mutating request (double-submit).",
+      "mechanism": "auth-sdk/security.js csrfProtection enforces equality of ca_csrf cookie and X-CSRF-Token header for authenticated non-safe methods only.",
+      "token": "test-csrf-token",
+      "filesTouched": [
+        "services/resume-service/test/contract/resume.contract.test.js",
+        "services/jobs-service/test/contract/jobs.contract.test.js",
+        "services/tracker-service/test/contract/tracker.contract.test.js",
+        "services/outreach-service/test/contract/contacts.contract.test.js",
+        "services/career-intelligence-service/test/contract/careerIntelligence.contract.test.js"
+      ],
+      "productionCodeChanged": false,
+      "note": "Unauthenticated boundary tests intentionally omit CSRF (not enforced without identity \u2192 still 401)."
+    },
+    "P0-3_bff_frontend": {
+      "summary": "apps/bff/Dockerfile is now multi-stage: builds the Vite SPA and bakes apps/web/dist into the runtime image at /app/apps/web/dist (the server's default STATIC_DIR). No bind mount / PVC needed in K8s.",
+      "filesTouched": [
+        "apps/bff/Dockerfile",
+        "infra/docker-compose/local.yml (removed host bind mount)",
+        "infra/k8s/README.md",
+        "README.md"
+      ],
+      "validation": "Dockerfile structurally validated (stage refs, COPY target path matches server). Image build NOT executed (no docker/network in sandbox)."
+    },
+    "P1-4_docs": {
+      "summary": "Migration docs regenerated to match the live BFF route table.",
+      "filesTouched": [
+        "docs/migration/ROUTE_INVENTORY.md",
+        "docs/migration/FEATURE_INVENTORY.md",
+        "docs/migration/API_COMPATIBILITY_MATRIX.md",
+        "docs/migration/MIGRATION_REPORT.md",
+        "README.md"
+      ],
+      "routeInventory": "All 234 rows recomputed from apps/bff/src/routes.js: 70 migrated (5 original + 5 Sprint A services), 151 pending (Sprint B), 13 proxied (monolith-pinned incl. inspirations/roadmaps).",
+      "ownershipDecisions": {
+        "/opportunities": "jobs-service (discovery/job-related, verified from code)",
+        "/contacts": "outreach-service",
+        "/dashboard": "tracker-service",
+        "/api/intelligence": "career-intelligence-service",
+        "/api/inspirations,/api/roadmaps": "monolith (not implemented by a migrated service)"
+      }
+    },
+    "P1-5_install": {
+      "summary": "Monolith made reproducible; root workspace lockfile documented honestly (not faked).",
+      "monolith": "legacy/monolith/Dockerfile + CI now use `npm ci` (package-lock.json ships with the monolith). server.js untouched.",
+      "rootLockfile": "pnpm-lock.yaml NOT generated \u2014 network disabled, cannot run pnpm install. Left as TODO; CI keeps --no-frozen-lockfile working. Exact local command documented in the cleanup report.",
+      "claimedFixed": false
+    }
+  },
+  "validation": {
+    "monolithByteIdentical": true,
+    "nodeCheckAllJs": "pass (294 repo files + monolith server.js, 0 failures)",
+    "jsonParseAll": "pass (50 files)",
+    "yamlParseAll": "pass (40 files)",
+    "bffTests": "pass (13/13, executed)",
+    "smokeChecksRoutesKey": "pass (.routes, not .rules)",
+    "portConsistency": "pass (all 10 active services consistent across server.js/k8s/helm/compose; CI=4009, outreach=4010)",
+    "contractTests": "syntax-checked (node --check) but NOT executed \u2014 no pnpm install offline; require express + @career-autopilot/* workspace deps.",
+    "dockerImageBuild": "NOT executed (no docker/network); Dockerfiles validated structurally only.",
+    "k8sLiveDeploy": "NOT executed."
+  }
+}

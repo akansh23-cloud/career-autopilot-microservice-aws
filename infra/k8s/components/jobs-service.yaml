@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jobs-service
+  namespace: career-autopilot
+  labels: &id001
+    app: jobs-service
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jobs-service
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: jobs-service
+        image: career-autopilot/jobs-service:latest
+        envFrom:
+        - configMapRef:
+            name: platform-config
+        - secretRef:
+            name: platform-secrets
+        resources:
+          requests:
+            cpu: 100m
+            memory: 192Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        env:
+        - name: JOBS_SERVICE_PORT
+          value: '4004'
+        ports:
+        - containerPort: 4004
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 4004
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 4004
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jobs-service
+  namespace: career-autopilot
+spec:
+  selector:
+    app: jobs-service
+  ports:
+  - port: 4004
+    targetPort: 4004

@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: patent-service
+  namespace: career-autopilot
+  labels: &id001
+    app: patent-service
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: patent-service
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: patent-service
+        image: career-autopilot/patent-service:latest
+        envFrom:
+        - configMapRef:
+            name: platform-config
+        - secretRef:
+            name: platform-secrets
+        resources:
+          requests:
+            cpu: 100m
+            memory: 192Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        env:
+        - name: PATENT_SERVICE_PORT
+          value: '4008'
+        ports:
+        - containerPort: 4008
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 4008
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 4008
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: patent-service
+  namespace: career-autopilot
+spec:
+  selector:
+    app: patent-service
+  ports:
+  - port: 4008
+    targetPort: 4008

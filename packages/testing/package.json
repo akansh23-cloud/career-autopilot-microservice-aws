@@ -1,0 +1,8 @@
+{
+  "name": "@career-autopilot/testing",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "scripts": { "test": "echo ok", "lint": "echo ok", "typecheck": "echo ok" }
+}

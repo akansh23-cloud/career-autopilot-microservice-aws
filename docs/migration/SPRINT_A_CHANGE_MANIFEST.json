@@ -1,0 +1,316 @@
+{
+  "sprint": "A",
+  "title": "Migrate 5 shell services to monolith-parity (strangler extraction)",
+  "generatedAt": "2026-06-13T19:11:10Z",
+  "node": "v22.22.2",
+  "monolith": {
+    "path": "legacy/monolith/server.js",
+    "sha256_before": "f0453819d86c71a54ac9732e5062065992318a60cd7211b6eb39b79795ef6ebf",
+    "sha256_after": "f0453819d86c71a54ac9732e5062065992318a60cd7211b6eb39b79795ef6ebf",
+    "byteIdentical": true
+  },
+  "servicesMigrated": [
+    {
+      "name": "resume-service",
+      "fileCount": 25,
+      "files": [
+        "services/resume-service/Dockerfile",
+        "services/resume-service/README.md",
+        "services/resume-service/openapi.yaml",
+        "services/resume-service/package.json",
+        "services/resume-service/src/api/http/resume.routes.js",
+        "services/resume-service/src/api/http/resumeOs.routes.js",
+        "services/resume-service/src/app.js",
+        "services/resume-service/src/engines/resume/atsAuditEngine.js",
+        "services/resume-service/src/engines/resume/contactExtractor.js",
+        "services/resume-service/src/engines/resume/fabricationChecker.js",
+        "services/resume-service/src/engines/resume/feedbackEngine.js",
+        "services/resume-service/src/engines/resume/hashResume.js",
+        "services/resume-service/src/engines/resume/index.js",
+        "services/resume-service/src/engines/resume/jdMatchEngine.js",
+        "services/resume-service/src/engines/resume/jdParser.js",
+        "services/resume-service/src/engines/resume/jobFitEngine.js",
+        "services/resume-service/src/engines/resume/normalizeResumeText.js",
+        "services/resume-service/src/engines/resume/roleDictionaries.js",
+        "services/resume-service/src/engines/resume/scoringEngine.js",
+        "services/resume-service/src/engines/resume/sectionDetector.js",
+        "services/resume-service/src/engines/resume/skillMatcher.js",
+        "services/resume-service/src/engines/resume/tailoringEngine.js",
+        "services/resume-service/src/infrastructure/repositories/resumeRepository.js",
+        "services/resume-service/src/server.js",
+        "services/resume-service/test/contract/resume.contract.test.js"
+      ]
+    },
+    {
+      "name": "jobs-service",
+      "fileCount": 11,
+      "files": [
+        "services/jobs-service/Dockerfile",
+        "services/jobs-service/README.md",
+        "services/jobs-service/openapi.yaml",
+        "services/jobs-service/package.json",
+        "services/jobs-service/src/api/http/jobs.routes.js",
+        "services/jobs-service/src/api/http/opportunities.routes.js",
+        "services/jobs-service/src/app.js",
+        "services/jobs-service/src/engines/freshness.js",
+        "services/jobs-service/src/engines/jobFilters.js",
+        "services/jobs-service/src/server.js",
+        "services/jobs-service/test/contract/jobs.contract.test.js"
+      ]
+    },
+    {
+      "name": "tracker-service",
+      "fileCount": 25,
+      "files": [
+        "services/tracker-service/Dockerfile",
+        "services/tracker-service/README.md",
+        "services/tracker-service/openapi.yaml",
+        "services/tracker-service/package.json",
+        "services/tracker-service/src/api/http/tracker.routes.js",
+        "services/tracker-service/src/app.js",
+        "services/tracker-service/src/engines/applicationPackageEngine.js",
+        "services/tracker-service/src/engines/resume/atsAuditEngine.js",
+        "services/tracker-service/src/engines/resume/contactExtractor.js",
+        "services/tracker-service/src/engines/resume/fabricationChecker.js",
+        "services/tracker-service/src/engines/resume/feedbackEngine.js",
+        "services/tracker-service/src/engines/resume/hashResume.js",
+        "services/tracker-service/src/engines/resume/index.js",
+        "services/tracker-service/src/engines/resume/jdMatchEngine.js",
+        "services/tracker-service/src/engines/resume/jdParser.js",
+        "services/tracker-service/src/engines/resume/jobFitEngine.js",
+        "services/tracker-service/src/engines/resume/normalizeResumeText.js",
+        "services/tracker-service/src/engines/resume/roleDictionaries.js",
+        "services/tracker-service/src/engines/resume/scoringEngine.js",
+        "services/tracker-service/src/engines/resume/sectionDetector.js",
+        "services/tracker-service/src/engines/resume/skillMatcher.js",
+        "services/tracker-service/src/engines/resume/tailoringEngine.js",
+        "services/tracker-service/src/infrastructure/repositories/trackerRepository.js",
+        "services/tracker-service/src/server.js",
+        "services/tracker-service/test/contract/tracker.contract.test.js"
+      ]
+    },
+    {
+      "name": "outreach-service",
+      "fileCount": 8,
+      "files": [
+        "services/outreach-service/Dockerfile",
+        "services/outreach-service/README.md",
+        "services/outreach-service/openapi.yaml",
+        "services/outreach-service/package.json",
+        "services/outreach-service/src/api/http/contacts.routes.js",
+        "services/outreach-service/src/app.js",
+        "services/outreach-service/src/server.js",
+        "services/outreach-service/test/contract/contacts.contract.test.js"
+      ]
+    },
+    {
+      "name": "career-intelligence-service",
+      "fileCount": 89,
+      "files": [
+        "services/career-intelligence-service/Dockerfile",
+        "services/career-intelligence-service/README.md",
+        "services/career-intelligence-service/openapi.yaml",
+        "services/career-intelligence-service/package.json",
+        "services/career-intelligence-service/src/app.js",
+        "services/career-intelligence-service/src/infrastructure/repositories/careerIntelligenceRepository.js",
+        "services/career-intelligence-service/src/legacy/db.js",
+        "services/career-intelligence-service/src/legacy/server/routes/careerIntelligenceRoutes.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/careerIntelligenceEngine.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/config.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/intelligenceScoringService.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/intelligenceStore.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/intentRouter.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/normalizer.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/sourceCache.js",
+        "services/career-intelligence-service/src/legacy/server/services/collectiveIntelligence/sourceRouter.js",
+        "services/career-intelligence-service/src/legacy/server/services/innovationMemory/embeddingProvider.js",
+        "services/career-intelligence-service/src/legacy/server/services/innovationMemory/memoryIngestionService.js",
+        "services/career-intelligence-service/src/legacy/server/services/innovationMemory/memoryStore.js",
+        "services/career-intelligence-service/src/legacy/server/services/innovationMemory/privacyFilterService.js",
+        "services/career-intelligence-service/src/legacy/server/services/innovationMemory/similarity.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/config.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/arxivConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/censusConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/communityCommon.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/crossrefConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/dataGovConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/devtoConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/discourseConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/escoConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/fdaConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/githubIssuesConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/googleMapsConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/hackerNewsConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/hashnodeConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/manualProblemConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/nasaConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/nvdConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/onetConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/openAlexConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/openMeteoConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/openStreetMapConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/redditConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/specializedForumConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/stackExchangeConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/wikipediaConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/worldBankConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/connectors/youtubeConnector.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/dedupeService.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/ingestionService.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/sourceQualityService.js",
+        "services/career-intelligence-service/src/legacy/server/services/problemIntelligence/util.js",
+        "services/career-intelligence-service/src/legacy/server/services/projectIntelligence/resumeOutputService.js",
+        "services/career-intelligence-service/src/legacy/server/services/projectIntelligence/util.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/blueprintGenerator.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/buildBriefGenerator.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/domainClassifier.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/domainProfiles.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/evidenceGroundingService.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/integrationBridge.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/memoryAugmentation.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/projectOsAdapter.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/projectPackageService.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/qualityValidation.js",
+        "services/career-intelligence-service/src/legacy/server/services/synthesisIntelligence/variationEngine.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/index.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/knowledgeBase.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/mermaidAdapter.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/patternMatcher.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/refineEngine.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/serviceMapper.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/specBuilder.js",
+        "services/career-intelligence-service/src/legacy/server/utils/architecture/validator.js",
+        "services/career-intelligence-service/src/legacy/server/utils/codegen/stackDetector.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/apiPlanner.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/customProjectBuilder.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/databasePlanner.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/fileTreePlanner.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/index.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/mvpScopeBuilder.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/planUtils.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/progressCalculator.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/proofAndPlanners.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/screenPlanner.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/taskPlanner.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/workspaceBuilder.js",
+        "services/career-intelligence-service/src/legacy/server/utils/workspace/workspaceValidator.js",
+        "services/career-intelligence-service/src/server.js",
+        "services/career-intelligence-service/test/contract/careerIntelligence.contract.test.js"
+      ]
+    }
+  ],
+  "sharedFilesChanged": [
+    "apps/bff/src/routes.js",
+    "apps/bff/test/bff.test.js",
+    "scripts/smoke/smoke.mjs",
+    "infra/docker-compose/local.yml",
+    "infra/k8s/base/config.yaml",
+    "infra/helm/career-autopilot/values.yaml",
+    ".github/workflows/ci.yml"
+  ],
+  "routeOwnershipChanges": [
+    {
+      "prefix": "/api/resume",
+      "from": "monolith(pending)",
+      "to": "resume-service",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/templates",
+      "from": "monolith(pending)",
+      "to": "resume-service",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/jobs",
+      "from": "monolith(pending)",
+      "to": "jobs-service",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/jobs",
+      "from": "monolith(pending)",
+      "to": "jobs-service",
+      "status": "migrated",
+      "note": "no real monolith routes; JSON-404 parity preserved by jobs-service boundary"
+    },
+    {
+      "prefix": "/opportunities",
+      "from": "monolith(pending)",
+      "to": "jobs-service",
+      "status": "migrated",
+      "note": "ownership decision: job-board/discovery, not outreach"
+    },
+    {
+      "prefix": "/api/applications",
+      "from": "monolith(pending)",
+      "to": "tracker-service",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/dashboard",
+      "from": "monolith(pending)",
+      "to": "tracker-service",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/contacts",
+      "from": "monolith(pending)",
+      "to": "outreach-service",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/intelligence",
+      "from": "monolith(pending)",
+      "to": "career-intelligence-service",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/inspirations",
+      "from": "careerIntelligence(pending)",
+      "to": "monolith(pinned)",
+      "status": "proxied",
+      "note": "inspirations/project-domain; NOT implemented by career-intelligence-service. Re-pinned to monolith to avoid 404 on CI cutover."
+    },
+    {
+      "prefix": "/api/roadmaps",
+      "from": "careerIntelligence(pending)",
+      "to": "monolith(pinned)",
+      "status": "proxied",
+      "note": "same as /api/inspirations"
+    }
+  ],
+  "envVarsAdded": {
+    "resume-service": [
+      "RESUME_SERVICE_PORT(4003)",
+      "RESUME_SERVICE_URL(BFF)"
+    ],
+    "jobs-service": [
+      "JOBS_SERVICE_PORT(4004)",
+      "JOBS_SERVICE_URL(BFF)"
+    ],
+    "tracker-service": [
+      "TRACKER_SERVICE_PORT(4005)",
+      "TRACKER_SERVICE_URL(BFF)"
+    ],
+    "career-intelligence-service": [
+      "CAREER_INTELLIGENCE_SERVICE_PORT(4009)",
+      "CAREER_INTELLIGENCE_SERVICE_URL(BFF)",
+      "CAREER_INTELLIGENCE_ENABLED(default 1)"
+    ],
+    "outreach-service": [
+      "OUTREACH_SERVICE_PORT(4010)",
+      "OUTREACH_SERVICE_URL(BFF)"
+    ]
+  },
+  "validation": {
+    "monolithByteIdentical": true,
+    "nodeCheckAllJs": "pass (144 service+bff+scripts files, 0 fail)",
+    "vendoredCiClosureParse": "pass (81 files)",
+    "bffTests": "pass (11/11, executed)",
+    "pureEngineRuntime": "pass (resume scoringEngine, jobFilters, applicationPackageEngine executed in isolation)",
+    "verbatimDiff": "pass (handler bodies byte-identical to monolith slices; only register-wrapper braces added)",
+    "contractTests": "syntax-checked (node --check) but NOT executed \u2014 pnpm install impossible offline (network disabled); they require workspace deps (express + @career-autopilot/*).",
+    "yamlParse": "pass (all openapi + docker-compose + k8s + helm + ci)"
+  }
+}

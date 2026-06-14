@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: { title: billing-service, version: 1.0.0, description: "Razorpay payments + subscription status. Backend-trusted plan amounts; byte-compatible with monolith routes." }
+paths:
+  /api/payments/create-order: { post: { summary: Create Razorpay order (server-side amount), responses: { "200": { description: "{ok,keyId,order,planId}" }, "400": { description: invalid_plan / admin_full_access }, "401": { description: auth_required }, "502": { description: order_failed }, "503": { description: gateway_not_configured } } } }
+  /api/payments/verify: { post: { summary: Verify checkout signature (HMAC timing-safe), responses: { "200": { description: subscription saved }, "400": { description: invalid_signature / missing_fields }, "503": { description: gateway_not_configured } } } }
+  /api/payments/webhook: { post: { summary: Razorpay webhook (raw-body HMAC), responses: { "200": { description: "{ok:true}" }, "400": { description: invalid_signature / webhook_error }, "503": { description: webhook_not_configured } } } }
+  /api/payments/subscription-status: { get: { summary: Full plan/role/limits/features status, responses: { "200": { description: status object }, "401": { description: auth_required } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

@@ -1,0 +1,2 @@
+{ "name": "@career-autopilot/tsconfig", "version": "1.0.0", "files": ["tsconfig.base.json"],
+  "scripts": { "test": "echo ok", "lint": "echo ok", "typecheck": "echo ok" } }

@@ -1,0 +1,7 @@
+{
+  "$comment": "Reserved for the future TypeScript adoption (ADR-0001 keeps the migration in ESM JavaScript to avoid a behavior-risking rewrite). Services may opt in via checkJs.",
+  "compilerOptions": {
+    "target": "ES2022", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "allowJs": true, "checkJs": false, "strict": true, "skipLibCheck": true, "noEmit": true
+  }
+}

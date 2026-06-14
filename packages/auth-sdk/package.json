@@ -1,0 +1,16 @@
+{
+  "name": "@career-autopilot/auth-sdk",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "helmet": "^8.0.0",
+    "express-rate-limit": "^7.4.1",
+    "@career-autopilot/config": "workspace:*",
+    "@career-autopilot/logger": "workspace:*",
+    "@career-autopilot/legacy-compat": "workspace:*"
+  },
+  "scripts": { "test": "node --test test/*.test.js", "lint": "echo ok", "typecheck": "echo ok" }
+}

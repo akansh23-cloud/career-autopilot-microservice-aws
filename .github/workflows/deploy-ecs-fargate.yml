@@ -1,0 +1,83 @@
+name: deploy-ecs-fargate
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Docker image tag to deploy. Default: commit SHA."
+        required: false
+        default: ""
+      component_mode:
+        description: "Images to build: required, optional, or all."
+        required: true
+        default: "required"
+        type: choice
+        options:
+          - required
+          - optional
+          - all
+      force_update_services:
+        description: "Force ECS services to redeploy after image push."
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-ecs-fargate-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION || 'ap-south-1' }}
+  ECR_PREFIX: career-autopilot
+  ECS_CLUSTER: career-autopilot-prod-cluster
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set image tag
+        id: vars
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.image_tag }}"
+          if [ -z "$TAG" ]; then TAG="${GITHUB_SHA}"; fi
+          echo "image_tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push images to ECR
+        env:
+          IMAGE_TAG: ${{ steps.vars.outputs.image_tag }}
+        run: |
+          ./scripts/aws-fargate/build-push-all.sh "${{ github.event.inputs.component_mode }}"
+
+      - name: Force ECS service deployments
+        if: ${{ github.event.inputs.force_update_services == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS='|' read -r name dockerfile context port health type; do
+            # Components with desired count 0 can still be updated safely; ECS keeps them at 0.
+            echo "Updating ECS service: $name"
+            aws ecs update-service \
+              --region "$AWS_REGION" \
+              --cluster "$ECS_CLUSTER" \
+              --service "$name" \
+              --force-new-deployment >/dev/null || echo "Service $name not found yet; run Terraform first."
+          done < <(node scripts/aws-fargate/list-components.mjs infra/aws-fargate/service-manifest.json "${{ github.event.inputs.component_mode }}")
+
+      - name: Print next validation commands
+        run: |
+          echo "Check ECS services:"
+          echo "aws ecs list-services --region $AWS_REGION --cluster $ECS_CLUSTER"
+          echo "Check ALB health from Terraform output: terraform -chdir=infra/aws-fargate/terraform output bff_health_url"

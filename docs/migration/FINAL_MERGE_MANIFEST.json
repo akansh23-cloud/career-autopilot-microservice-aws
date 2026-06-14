@@ -1,0 +1,363 @@
+{
+  "mergedAt": "2026-06-14T06:55:25.960Z",
+  "base": "career-autopilot-microservices-platform-sprintA-cleanup",
+  "mergedFrom": "career-autopilot-microservices-platform-sprintB",
+  "strategy": "Sprint A base; merge only Sprint B's new service implementations and supporting files on top. Sprint B never overwrites a Sprint A fix.",
+  "monolith": {
+    "file": "legacy/monolith/server.js",
+    "sha256": "f0453819d86c71a54ac9732e5062065992318a60cd7211b6eb39b79795ef6ebf",
+    "byteIdenticalToSprintA": true
+  },
+  "mergedFromSprintA": [
+    "resume-service",
+    "jobs-service",
+    "tracker-service",
+    "outreach-service",
+    "career-intelligence-service",
+    "BFF Dockerfile multi-stage frontend dist bake",
+    "CSRF test helper",
+    "smoke .routes fix",
+    "career-intelligence port 4009",
+    "outreach port 4010",
+    "Sprint A migrated route statuses",
+    "monolith server.js byte-identical",
+    "legacy monolith Dockerfile npm ci"
+  ],
+  "mergedFromSprintB": {
+    "services": [
+      "project-service",
+      "marketplace-service",
+      "patent-service",
+      "integrations-service",
+      "ai-orchestrator-service",
+      "notification-service"
+    ],
+    "packages": [
+      "legacy-engines"
+    ],
+    "openapi": [
+      "project-service",
+      "marketplace-service",
+      "patent-service",
+      "integrations-service",
+      "ai-orchestrator-service",
+      "notification-service"
+    ],
+    "contractTests": [
+      "project-service",
+      "marketplace-service",
+      "patent-service",
+      "integrations-service",
+      "ai-orchestrator-service",
+      "notification-service"
+    ],
+    "worker": "notification-worker (shares @career-autopilot/notification-service/domain delivery+idempotency; non-regressive)",
+    "docs": [
+      "SPRINT_B_MIGRATION_REPORT.md",
+      "SPRINT_B_CHANGE_MANIFEST.json"
+    ]
+  },
+  "fixes": {
+    "dependencies": {
+      "added": {
+        "@career-autopilot/legacy-engines": [
+          "ai-orchestrator-service",
+          "integrations-service",
+          "marketplace-service",
+          "patent-service",
+          "project-service"
+        ],
+        "@career-autopilot/validation": [
+          "ai-orchestrator-service",
+          "integrations-service",
+          "marketplace-service",
+          "patent-service",
+          "project-service"
+        ]
+      }
+    },
+    "testScript": {
+      "from": "node --test test/",
+      "to": "node --test \"test/**/*.test.js\"",
+      "appliedTo": "all 16 services"
+    },
+    "mongooseInstance": {
+      "file": "packages/legacy-compat/src/db.js",
+      "added": "export function mongooseInstance(){return mongoose;}",
+      "effect": "real DB persistence for notification idempotency + MongoOutbox; degrades to noStore when MONGODB_URI unset"
+    },
+    "bffDockerfile": "kept Sprint A multi-stage dist bake (Sprint B revert rejected)"
+  },
+  "routeOwnership": [
+    {
+      "prefix": "/api/admin/users",
+      "service": "adminOps",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/admin/errors",
+      "service": "adminOps",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/account",
+      "service": "adminOps",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/health",
+      "service": "adminOps",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/ready",
+      "service": "adminOps",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/admin",
+      "service": null,
+      "status": "proxied"
+    },
+    {
+      "prefix": "/api/payments",
+      "service": "billing",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/user",
+      "service": "profile",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/profile",
+      "service": "profile",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/auth",
+      "service": "auth",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/apply",
+      "service": "auth",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/support",
+      "service": "support",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/resume",
+      "service": "resume",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/templates",
+      "service": "resume",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/jobs",
+      "service": "jobs",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/jobs",
+      "service": "jobs",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/opportunities",
+      "service": "jobs",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/applications",
+      "service": "tracker",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/dashboard",
+      "service": "tracker",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/contacts",
+      "service": "outreach",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/intelligence",
+      "service": "careerIntelligence",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/projects",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/project-builder",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/project-intelligence",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/workspace",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/architecture",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/creator",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/skills",
+      "service": "project",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/marketplace",
+      "service": "marketplace",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/network",
+      "service": "marketplace",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/recruiter",
+      "service": "marketplace",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/readiness",
+      "service": "marketplace",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/patent",
+      "service": "patent",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/patents",
+      "service": "patent",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/problem-intelligence",
+      "service": "patent",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/integrations",
+      "service": "integrations",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/ai",
+      "service": "aiOrchestrator",
+      "status": "migrated"
+    },
+    {
+      "prefix": "/api/inspirations",
+      "service": null,
+      "status": "proxied"
+    },
+    {
+      "prefix": "/api/roadmaps",
+      "service": null,
+      "status": "proxied"
+    },
+    {
+      "prefix": "/health",
+      "service": null,
+      "status": "proxied"
+    }
+  ],
+  "routeCounts": {
+    "migrated": 36,
+    "proxied": 4,
+    "pending": 0,
+    "total": 40
+  },
+  "ports": {
+    "bff": 8080,
+    "monolith": 3000,
+    "auth-service": 4001,
+    "profile-service": 4002,
+    "resume-service": 4003,
+    "jobs-service": 4004,
+    "tracker-service": 4005,
+    "project-service": 4006,
+    "marketplace-service": 4007,
+    "patent-service": 4008,
+    "career-intelligence-service": 4009,
+    "outreach-service": 4010,
+    "integrations-service": 4011,
+    "billing-service": 4012,
+    "support-service": 4013,
+    "admin-ops-service": 4014,
+    "notification-service": 4015,
+    "ai-orchestrator-service": 4016
+  },
+  "infra": {
+    "dockerCompose": "all 16 services + monolith + bff + 2 workers; no host dist volume (baked image)",
+    "k8s": "kustomization + components already cover all services; config.yaml merged (URLs + AI/GitHub config)",
+    "helm": "values.yaml rebuilt to complete 16-service component map",
+    "ci": "boots monolith + 16 services + bff for smoke; docker matrix builds 20 images; npm ci preserved"
+  },
+  "validation": {
+    "nodeCheckJsFiles": {
+      "checked": 495,
+      "failures": 0
+    },
+    "monolithSyntax": "ok",
+    "bffTests": {
+      "total": 16,
+      "pass": 16,
+      "fail": 0,
+      "note": "13 Sprint A behaviors preserved + 3 added"
+    },
+    "jsonParse": {
+      "checked": 53,
+      "failures": 0
+    },
+    "yamlParse": {
+      "checked": 45,
+      "failures": 0
+    },
+    "legacyEnginesExports": "all service imports resolve",
+    "contractTests": "syntax-checked only (offline; not executed)",
+    "dockerBuilds": "not run (no daemon)"
+  },
+  "knownLimitations": [
+    "pnpm install / pnpm -r test not run (offline) — contract tests syntax-checked only",
+    "Docker builds not run (no daemon)",
+    "pnpm build:web not run",
+    "per-sprint analytical docs left as Sprint A base; this manifest + FINAL_MERGE_REPORT.md are authoritative",
+    "root pnpm-lock.yaml still not committed (pre-existing); CI uses --no-frozen-lockfile"
+  ],
+  "localCommandsStillRequired": [
+    "pnpm install",
+    "pnpm -r test",
+    "pnpm build:web",
+    "node scripts/smoke/smoke.mjs http://localhost:8080",
+    "docker compose -f infra/docker-compose/local.yml up --build"
+  ]
+}

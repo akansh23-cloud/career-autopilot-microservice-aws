@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: { title: ai-orchestrator-service, version: 1.0.0, description: "Public Anthropic proxy (/ai/messages, byte-compatible with monolith) plus an additive internal AI gateway (provider chain, timeout, bounded retry, deterministic degradation). Scores are never produced here; this only does prose/JSON generation. Token/cost usage is null until the underlying clients expose it." }
+paths:
+  /ai/messages: { post: { summary: "Anthropic Messages proxy (server key). Verbatim from monolith.", responses: { "200": { description: "upstream Anthropic JSON" }, "400": { description: "validation_error or ANTHROPIC_API_KEY not set" }, "502": { description: ai_proxy_failed } } } }
+  /internal/ai/health: { get: { summary: "Provider chain + model resolution (no secrets). Optional x-internal-token guard.", responses: { "200": { description: "{ok,activeProvider,configuredProviders,chain,timeoutMs,maxRetries,models,note}" }, "401": { description: internal_auth_required } } } }
+  /internal/ai/json: { post: { summary: "Resilient JSON generation across the provider chain. Returns {ok,degraded,provider,confidence,data,usage,attempts}. data is null on degradation (caller must have a deterministic fallback).", responses: { "200": { description: structured result }, "400": { description: invalid_request }, "401": { description: internal_auth_required } } } }
+  /internal/ai/complete: { post: { summary: "Resilient text completion (JSON {text} envelope under the hood). Returns {ok,degraded,provider,confidence,text,usage,attempts}.", responses: { "200": { description: structured result }, "400": { description: invalid_request }, "401": { description: internal_auth_required } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

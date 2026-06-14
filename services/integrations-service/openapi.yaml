@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info: { title: integrations-service, version: 1.0.0, description: "GitHub integration (Career Proof Profile): OAuth identity + GitHub App selected-repo verification, repo analysis, link/import to projects, visibility, and the App webhook. Tokens never returned/logged. Byte-compatible with monolith routes." }
+paths:
+  /api/integrations/github/config: { get: { summary: Capability probe (no secrets), responses: { "200": { description: "{ok,oauthEnabled,appEnabled,appName,encryptionConfigured,db}" }, "401": { description: auth_required } } } }
+  /api/integrations/github/connect: { get: { summary: Start OAuth identity connect (redirect), responses: { "302": { description: redirect }, "401": { description: auth_required } } } }
+  /api/integrations/github/callback: { get: { summary: OAuth callback (redirect to Career Profile), responses: { "302": { description: redirect } } } }
+  /api/integrations/github/status: { get: { summary: Connection + installations + Career Proof contribution, responses: { "200": { description: "{ok,connection,installations,summary,db}" }, "401": { description: auth_required } } } }
+  /api/integrations/github/sync: { post: { summary: Refresh OAuth profile stats, responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/integrations/github: { delete: { summary: Disconnect OAuth identity, responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/integrations/github/app/install: { get: { summary: Start GitHub App install (redirect), responses: { "302": { description: redirect }, "401": { description: auth_required } } } }
+  /api/integrations/github/app/callback: { get: { summary: App install callback, responses: { "302": { description: redirect } } } }
+  /api/integrations/github/app/sync-repos: { post: { summary: Sync selected repositories, responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/integrations/github/repositories: { get: { summary: List verified repositories, responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/integrations/github/repositories/{repoId}/analyze: { post: { summary: Analyze a verified repo (read-only), responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/integrations/github/repositories/{repoId}/link-project: { post: { summary: Link repo to a project, responses: { "200": { description: ok } } } }
+  /api/integrations/github/repositories/{repoId}/import-project: { post: { summary: Import repo as a project, responses: { "200": { description: ok } } } }
+  /api/integrations/github/repositories/{repoId}/visibility: { patch: { summary: Set public/private proof visibility, responses: { "200": { description: ok } } } }
+  /api/integrations/github/app/installations/{installationId}: { delete: { summary: Disconnect an installation, responses: { "200": { description: ok } } } }
+  /api/integrations/github/webhook: { post: { summary: "GitHub App webhook (RAW body, X-Hub-Signature-256 HMAC)", responses: { "200": { description: "{ok} or {ok,ignored:webhook_not_configured}" }, "401": { description: invalid_signature } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

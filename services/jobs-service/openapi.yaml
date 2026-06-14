@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info: { title: jobs-service, version: 1.0.0, description: "Real, verified-only job search across structured public APIs (Remotive, RemoteOK, Arbeitnow, Jobicy, The Muse, optional Adzuna/JSearch/SerpAPI/USAJobs) plus the Opportunity Arena (hackathons/contests). Stateless. Paths, query params and response shapes are byte-compatible with the monolith." }
+paths:
+  /jobs/diagnostics: { get: { summary: Sanitized provider health (JSearch/RapidAPI reachability), responses: { "200": { description: "{time,env,checks[]}" } } } }
+  /jobs/sources: { get: { summary: List configured structured sources, responses: { "200": { description: "{sources[],activeSources[],inactiveSources[],aiJobGeneration:false}" } } } }
+  /jobs/verify: { post: { summary: "Verify one or many job URLs (body {url} | {jobs:[{url}]})", responses: { "200": { description: "{verifiedAt,results[]}" }, "400": { description: missing url }, "500": { description: error } } } }
+  /jobs/search:
+    get:
+      summary: Fetch → normalize → freshness gate → filter → de-dupe → verify → return verified jobs only
+      parameters:
+        - { name: role, in: query, schema: { type: string } }
+        - { name: location, in: query, schema: { type: string } }
+        - { name: mode, in: query, schema: { type: string } }
+        - { name: experience, in: query, schema: { type: string } }
+        - { name: jobType, in: query, schema: { type: string } }
+        - { name: freshness, in: query, schema: { type: string, enum: [24h, 3d, 7d] } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: verify, in: query, schema: { type: string, enum: ["0", "1"] } }
+        - { name: sources, in: query, schema: { type: string } }
+      responses: { "200": { description: "{jobs[],sources[],audit[],verified,filters,diagnostics,sourceSummary,freshnessDays,fetchedAt}" }, "500": { description: job_search_failed } }
+  /opportunities/providers: { get: { summary: Opportunity provider status + taxonomies, responses: { "200": { description: "{ok,providers,types,modes,difficulty}" } } } }
+  /opportunities/search: { get: { summary: Hackathons/contests discovery (Codeforces/Devpost + optional SerpAPI + curated), responses: { "200": { description: "{ok,count,opportunities[],diagnostics,searchLinks}" } } } }
+  /opportunities/details/{id}: { get: { summary: Lookup one opportunity by id, responses: { "200": { description: "{ok,opportunity}|{ok:false}" } } } }
+  /opportunities/prep-plan: { post: { summary: Deterministic prep plan for an opportunity, responses: { "200": { description: "{ok,plan,generatedBy}" } } } }
+  /opportunities/convert-to-resume: { post: { summary: Deterministic opportunity → resume artifacts, responses: { "200": { description: "{ok,artifacts}" } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness (DB ping when enabled), responses: { "200": { description: ready }, "503": { description: not ready } } } }

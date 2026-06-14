@@ -1,0 +1,23 @@
+{
+  "name": "@career-autopilot/auth-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "@career-autopilot/auth-sdk": "workspace:*",
+    "@career-autopilot/config": "workspace:*",
+    "@career-autopilot/contracts": "workspace:*",
+    "@career-autopilot/event-bus": "workspace:*",
+    "@career-autopilot/legacy-compat": "workspace:*",
+    "@career-autopilot/logger": "workspace:*",
+    "@career-autopilot/observability": "workspace:*",
+    "@career-autopilot/service-kit": "workspace:*",
+    "express": "^4.19.2"
+  }
+}

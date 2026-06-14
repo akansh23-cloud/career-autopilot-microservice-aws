@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: { title: outreach-service, version: 1.0.0, description: "Compliant contact + referral finder across official provider APIs (Hunter, Apollo, Snov, People Data Labs, RocketReach) plus public SerpAPI links and labelled fallbacks. Stateless. No scraping. Paths and shapes are byte-compatible with the monolith." }
+paths:
+  /contacts/diagnostics: { get: { summary: Provider health (Hunter/PDL probes; accepted env aliases) — auth, responses: { "200": { description: "{ok,time,providersConfigured,acceptedEnvNames,checks[]}" }, "401": { description: auth_required } } } }
+  /contacts/find: { post: { summary: Find contacts at a company (auth, contactsLimiter, validated body), responses: { "200": { description: "{ok,contacts[],diagnostics,providersConfigured,lookupCount,providerCount,usedFallback,note}" }, "400": { description: invalid body }, "401": { description: auth_required } } } }
+  /contacts/referrals: { post: { summary: Find referral paths / likely teammates (auth, contactsLimiter), responses: { "200": { description: "{ok,contacts[],...}" }, "401": { description: auth_required } } } }
+  /contacts/providers: { get: { summary: Provider configuration status (auth), responses: { "200": { description: "{providersConfigured,time}" }, "401": { description: auth_required } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness (DB ping when enabled), responses: { "200": { description: ready }, "503": { description: not ready } } } }

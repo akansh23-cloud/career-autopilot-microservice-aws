@@ -1,0 +1,252 @@
+# ============================================================================
+# Local full stack: Mongo + monolith + BFF + all 16 extracted services + the
+# 2 active workers. Run from repo root:
+#
+#   pnpm build:web   # the BFF bakes apps/web/dist into its image (multi-stage)
+#   docker compose -f infra/docker-compose/local.yml up --build
+#   → http://localhost:8080
+#
+# Cutover switches: comment out a *_SERVICE_URL under `bff` to send that
+# route group back to the monolith (per-service rollback), or set
+# FORCE_MONOLITH=1 for a global rollback. SESSION_SECRET is identical on
+# every backend on purpose (ADR-0003).
+# ============================================================================
+
+x-backend-env: &backend-env
+  MONGODB_URI: mongodb://mongo:27017/career-autopilot
+  SESSION_SECRET: ${SESSION_SECRET:-local-dev-secret-change-me}
+  NODE_ENV: ${NODE_ENV:-development}
+  ALLOW_DEV_LOGIN: ${ALLOW_DEV_LOGIN:-1}
+  ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8080/auth/google/callback}
+  RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+  RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+  RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+  FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+  # ---- Sprint B service config (all optional; services degrade safely) ----
+  # GitHub integration (integrations-service)
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+  GITHUB_OAUTH_CALLBACK_URL: ${GITHUB_OAUTH_CALLBACK_URL:-}
+  GITHUB_OAUTH_SCOPES: ${GITHUB_OAUTH_SCOPES:-}
+  GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+  GITHUB_APP_NAME: ${GITHUB_APP_NAME:-}
+  GITHUB_APP_CLIENT_ID: ${GITHUB_APP_CLIENT_ID:-}
+  GITHUB_APP_CLIENT_SECRET: ${GITHUB_APP_CLIENT_SECRET:-}
+  GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
+  GITHUB_APP_WEBHOOK_SECRET: ${GITHUB_APP_WEBHOOK_SECRET:-}
+  GITHUB_APP_INSTALLATION_CALLBACK_URL: ${GITHUB_APP_INSTALLATION_CALLBACK_URL:-}
+  OAUTH_TOKEN_ENCRYPTION_KEY: ${OAUTH_TOKEN_ENCRYPTION_KEY:-}
+  # AI orchestrator (ai-orchestrator-service)
+  AI_PROVIDER: ${AI_PROVIDER:-}
+  AI_MODEL: ${AI_MODEL:-}
+  ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-}
+  # internal service-to-service guard (ai-orchestrator + notification health)
+  INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  monolith:
+    build: { context: ../../legacy/monolith }
+    environment:
+      <<: *backend-env
+      PORT: "3000"
+    ports: ["3000:3000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  bff:
+    build: { context: ../.., dockerfile: apps/bff/Dockerfile }
+    environment:
+      BFF_PORT: "8080"
+      MONOLITH_URL: http://monolith:3000
+      AUTH_SERVICE_URL: http://auth-service:4001
+      PROFILE_SERVICE_URL: http://profile-service:4002
+      BILLING_SERVICE_URL: http://billing-service:4012
+      SUPPORT_SERVICE_URL: http://support-service:4013
+      ADMIN_OPS_SERVICE_URL: http://admin-ops-service:4014
+      # ---- Sprint A extracted services (comment a line out to roll back) ----
+      RESUME_SERVICE_URL: http://resume-service:4003
+      JOBS_SERVICE_URL: http://jobs-service:4004
+      TRACKER_SERVICE_URL: http://tracker-service:4005
+      CAREER_INTELLIGENCE_SERVICE_URL: http://career-intelligence-service:4009
+      OUTREACH_SERVICE_URL: http://outreach-service:4010
+      # ---- Sprint B extracted services (comment a line out to roll back) ----
+      PROJECT_SERVICE_URL: http://project-service:4006
+      MARKETPLACE_SERVICE_URL: http://marketplace-service:4007
+      PATENT_SERVICE_URL: http://patent-service:4008
+      INTEGRATIONS_SERVICE_URL: http://integrations-service:4011
+      AI_ORCHESTRATOR_SERVICE_URL: http://ai-orchestrator-service:4016
+      # WEB_DIST_DIR defaults to /app/apps/web/dist, which the multi-stage
+      # apps/bff/Dockerfile bakes into the image — no host mount needed.
+      # FORCE_MONOLITH: "1"        # ← uncomment for global rollback
+    ports: ["8080:8080"]
+    depends_on: [monolith, auth-service, profile-service, billing-service, support-service, admin-ops-service, resume-service, jobs-service, tracker-service, career-intelligence-service, outreach-service, project-service, marketplace-service, patent-service, integrations-service, ai-orchestrator-service, notification-service]
+
+  auth-service:
+    build: { context: ../.., dockerfile: services/auth-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      AUTH_SERVICE_PORT: "4001"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  profile-service:
+    build: { context: ../.., dockerfile: services/profile-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      PROFILE_SERVICE_PORT: "4002"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  billing-service:
+    build: { context: ../.., dockerfile: services/billing-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      BILLING_SERVICE_PORT: "4012"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  support-service:
+    build: { context: ../.., dockerfile: services/support-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      SUPPORT_SERVICE_PORT: "4013"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  admin-ops-service:
+    build: { context: ../.., dockerfile: services/admin-ops-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      ADMIN_OPS_SERVICE_PORT: "4014"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  # ---- Sprint A extracted services -----------------------------------------
+  resume-service:
+    build: { context: ../.., dockerfile: services/resume-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      RESUME_SERVICE_PORT: "4003"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  jobs-service:
+    build: { context: ../.., dockerfile: services/jobs-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      JOBS_SERVICE_PORT: "4004"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  tracker-service:
+    build: { context: ../.., dockerfile: services/tracker-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      TRACKER_SERVICE_PORT: "4005"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  career-intelligence-service:
+    build: { context: ../.., dockerfile: services/career-intelligence-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      CAREER_INTELLIGENCE_SERVICE_PORT: "4009"
+      CAREER_INTELLIGENCE_ENABLED: ${CAREER_INTELLIGENCE_ENABLED:-1}
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  outreach-service:
+    build: { context: ../.., dockerfile: services/outreach-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      OUTREACH_SERVICE_PORT: "4010"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  # ---- Sprint B extracted services -----------------------------------------
+  project-service:
+    build: { context: ../.., dockerfile: services/project-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      PROJECT_SERVICE_PORT: "4006"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  marketplace-service:
+    build: { context: ../.., dockerfile: services/marketplace-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      MARKETPLACE_SERVICE_PORT: "4007"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  patent-service:
+    build: { context: ../.., dockerfile: services/patent-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      PATENT_SERVICE_PORT: "4008"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  integrations-service:
+    build: { context: ../.., dockerfile: services/integrations-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      INTEGRATIONS_SERVICE_PORT: "4011"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  ai-orchestrator-service:
+    build: { context: ../.., dockerfile: services/ai-orchestrator-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      AI_ORCHESTRATOR_SERVICE_PORT: "4016"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  notification-service:
+    build: { context: ../.., dockerfile: services/notification-service/Dockerfile }
+    environment:
+      <<: *backend-env
+      NOTIFICATION_SERVICE_PORT: "4015"
+      NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  notification-worker:
+    build: { context: ../.., dockerfile: workers/notification-worker/Dockerfile }
+    environment:
+      <<: *backend-env
+      NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  cleanup-worker:
+    build: { context: ../.., dockerfile: workers/cleanup-worker/Dockerfile }
+    environment:
+      <<: *backend-env
+    depends_on:
+      mongo: { condition: service_healthy }
+
+volumes:
+  mongo-data:

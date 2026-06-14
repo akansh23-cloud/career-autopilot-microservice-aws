@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info: { title: auth-service, version: 1.0.0, description: "User identity: Google OAuth, dev login, connector OAuth (LinkedIn/Indeed), session + signed ca_user cookie. Route paths and response shapes are byte-compatible with the monolith." }
+paths:
+  /auth/google/start: { get: { summary: Begin Google OAuth, responses: { "302": { description: Redirect to Google } } } }
+  /auth/google/callback: { get: { summary: Google OAuth callback (upserts user, sets session + ca_user cookie), responses: { "302": { description: Redirect to returnTo } } } }
+  /auth/dev-login: { post: { summary: Dev login (only when ALLOW_DEV_LOGIN permits), responses: { "200": { description: ok }, "403": { description: disabled } } } }
+  /auth/me: { get: { summary: Current user (never 500s), responses: { "200": { description: "{authenticated,user,providers}" } } } }
+  /auth/logout: { post: { summary: Sign out, responses: { "200": { description: "{ok:true}" } } } }
+  /auth/{provider}/start: { get: { summary: Begin connector OAuth, parameters: [{ name: provider, in: path, required: true, schema: { type: string, enum: [linkedin, indeed] } }], responses: { "302": { description: Redirect }, "400": { description: oauth_not_enabled }, "404": { description: Unknown provider } } } }
+  /auth/{provider}/callback: { get: { summary: Connector OAuth callback, responses: { "302": { description: Redirect with oauth_return } } } }
+  /auth/{provider}/logout: { post: { summary: Disconnect connector, responses: { "200": { description: "{ok:true}" } } } }
+  /auth/status: { get: { summary: Connector connection status (session + signed cookie fallback), responses: { "200": { description: "{providers}" } } } }
+  /auth/config: { get: { summary: Capability probe, responses: { "200": { description: "{oauth,auth}" } } } }
+  /apply/{provider}/submit: { post: { summary: Assisted apply stub (requires auth), responses: { "202": { description: not auto-submitted }, "401": { description: auth required / not connected } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness (DB ping when enabled), responses: { "200": { description: ready }, "503": { description: not ready } } } }

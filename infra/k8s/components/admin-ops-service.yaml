@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: admin-ops-service
+  namespace: career-autopilot
+  labels: &id001
+    app: admin-ops-service
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: admin-ops-service
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: admin-ops-service
+        image: career-autopilot/admin-ops-service:latest
+        envFrom:
+        - configMapRef:
+            name: platform-config
+        - secretRef:
+            name: platform-secrets
+        resources:
+          requests:
+            cpu: 100m
+            memory: 192Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        env:
+        - name: ADMIN_OPS_SERVICE_PORT
+          value: '4014'
+        ports:
+        - containerPort: 4014
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 4014
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 4014
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-ops-service
+  namespace: career-autopilot
+spec:
+  selector:
+    app: admin-ops-service
+  ports:
+  - port: 4014
+    targetPort: 4014
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: admin-ops-service
+  namespace: career-autopilot
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: admin-ops-service
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: admin-ops-service
+  namespace: career-autopilot
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: admin-ops-service

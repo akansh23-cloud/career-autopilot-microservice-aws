@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info: { title: profile-service, version: 1.0.0, description: "Career profile (session-stored LinkedIn URL + preferences) and DB-backed cross-device user state. Byte-compatible with monolith routes." }
+paths:
+  /profile/linkedin: { get: { summary: Get pasted LinkedIn URL, responses: { "200": { description: "{linkedin}" } } }, post: { summary: Set LinkedIn URL, responses: { "200": { description: ok }, "400": { description: validation error } } }, delete: { summary: Clear, responses: { "200": { description: ok } } } }
+  /profile/preferences: { get: { summary: Get job preferences, responses: { "200": { description: "{preferences}" } } }, post: { summary: Set preferences, responses: { "200": { description: ok }, "400": { description: errors } } } }
+  /profile/career: { get: { summary: Hydrate Career Profile card, responses: { "200": { description: "{linkedin,preferences,oauth}" } } }, put: { summary: Update card, responses: { "200": { description: ok }, "400": { description: errors } } } }
+  /api/user/state: { get: { summary: Get cross-device app state, responses: { "200": { description: "{ok,state,db}" }, "401": { description: auth_required } } }, patch: { summary: Patch allowed state keys, responses: { "200": { description: ok }, "500": { description: persistence failed }, "503": { description: db unavailable } } } }
+  /api/user/profile: { get: { summary: Get profile slice, responses: { "200": { description: "{ok,profile,db}" } } }, put: { summary: Replace profile slice, responses: { "200": { description: ok } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

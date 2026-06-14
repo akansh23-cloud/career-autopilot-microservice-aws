@@ -1,0 +1,24 @@
+# Keep Docker build contexts small and prevent accidental secret upload.
+.git
+.github
+**/.git
+**/node_modules
+**/.turbo
+**/dist
+**/build
+**/coverage
+**/.cache
+**/.next
+**/.vercel
+**/playwright-report
+**/test-results
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+.env
+.env.*
+!.env.example
+!.env.*.example
+infra/aws-fargate/terraform/.terraform
+infra/aws-fargate/terraform/*.tfstate*

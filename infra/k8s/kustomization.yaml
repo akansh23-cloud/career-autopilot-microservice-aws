@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- base/namespace.yaml
+- base/config.yaml
+- base/network-policy.yaml
+- base/ingress.yaml
+- components/bff.yaml
+- components/monolith.yaml
+- components/auth-service.yaml
+- components/profile-service.yaml
+- components/resume-service.yaml
+- components/jobs-service.yaml
+- components/tracker-service.yaml
+- components/project-service.yaml
+- components/marketplace-service.yaml
+- components/patent-service.yaml
+- components/career-intelligence-service.yaml
+- components/outreach-service.yaml
+- components/integrations-service.yaml
+- components/billing-service.yaml
+- components/support-service.yaml
+- components/admin-ops-service.yaml
+- components/notification-service.yaml
+- components/ai-orchestrator-service.yaml
+- components/notification-worker.yaml
+- components/cleanup-worker.yaml

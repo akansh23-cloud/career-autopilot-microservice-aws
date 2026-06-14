@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: career-autopilot
+data:
+  NODE_ENV: production
+  MONOLITH_URL: http://monolith:3000
+  AUTH_SERVICE_URL: http://auth-service:4001
+  PROFILE_SERVICE_URL: http://profile-service:4002
+  BILLING_SERVICE_URL: http://billing-service:4012
+  SUPPORT_SERVICE_URL: http://support-service:4013
+  ADMIN_OPS_SERVICE_URL: http://admin-ops-service:4014
+  # ---- Sprint A extracted services (BFF cutover) ----
+  RESUME_SERVICE_URL: http://resume-service:4003
+  JOBS_SERVICE_URL: http://jobs-service:4004
+  TRACKER_SERVICE_URL: http://tracker-service:4005
+  CAREER_INTELLIGENCE_SERVICE_URL: http://career-intelligence-service:4009
+  OUTREACH_SERVICE_URL: http://outreach-service:4010
+  # ---- Sprint B extracted services (BFF cutover) ----
+  PROJECT_SERVICE_URL: http://project-service:4006
+  MARKETPLACE_SERVICE_URL: http://marketplace-service:4007
+  PATENT_SERVICE_URL: http://patent-service:4008
+  INTEGRATIONS_SERVICE_URL: http://integrations-service:4011
+  AI_ORCHESTRATOR_SERVICE_URL: http://ai-orchestrator-service:4016
+  NOTIFICATION_SERVICE_URL: http://notification-service:4015
+  AI_PROVIDER: ''
+  AI_MODEL: ''
+  ANTHROPIC_MODEL: ''
+  GEMINI_MODEL: ''
+  OPENAI_BASE_URL: ''
+  OPENAI_MODEL: ''
+  FRONTEND_ORIGIN: https://app.example.com
+  GOOGLE_REDIRECT_URI: https://app.example.com/auth/google/callback
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: platform-secrets
+  namespace: career-autopilot
+type: Opaque
+stringData:
+  MONGODB_URI: CHANGE_ME
+  SESSION_SECRET: CHANGE_ME
+  ANTHROPIC_API_KEY: ''
+  GOOGLE_CLIENT_ID: ''
+  GOOGLE_CLIENT_SECRET: ''
+  RAZORPAY_KEY_ID: ''
+  RAZORPAY_KEY_SECRET: ''
+  RAZORPAY_WEBHOOK_SECRET: ''
+  ADMIN_EMAILS: ''
+  GEMINI_API_KEY: ''
+  OPENAI_API_KEY: ''
+  GITHUB_TOKEN: ''
+  GITHUB_CLIENT_ID: ''
+  GITHUB_CLIENT_SECRET: ''
+  GITHUB_OAUTH_CALLBACK_URL: ''
+  GITHUB_APP_ID: ''
+  GITHUB_APP_NAME: ''
+  GITHUB_APP_CLIENT_ID: ''
+  GITHUB_APP_CLIENT_SECRET: ''
+  GITHUB_APP_PRIVATE_KEY: ''
+  GITHUB_APP_WEBHOOK_SECRET: ''
+  GITHUB_APP_INSTALLATION_CALLBACK_URL: ''
+  OAUTH_TOKEN_ENCRYPTION_KEY: ''
+  INTERNAL_API_TOKEN: ''
+  NOTIFY_WEBHOOK_URL: ''

@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: project-service
+  namespace: career-autopilot
+  labels: &id001
+    app: project-service
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: project-service
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: project-service
+        image: career-autopilot/project-service:latest
+        envFrom:
+        - configMapRef:
+            name: platform-config
+        - secretRef:
+            name: platform-secrets
+        resources:
+          requests:
+            cpu: 100m
+            memory: 192Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        env:
+        - name: PROJECT_SERVICE_PORT
+          value: '4006'
+        ports:
+        - containerPort: 4006
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 4006
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 4006
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: project-service
+  namespace: career-autopilot
+spec:
+  selector:
+    app: project-service
+  ports:
+  - port: 4006
+    targetPort: 4006

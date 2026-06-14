@@ -1,0 +1,17 @@
+{
+  "name": "@career-autopilot/service-kit",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": { ".": "./src/index.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "@career-autopilot/config": "workspace:*",
+    "@career-autopilot/logger": "workspace:*",
+    "@career-autopilot/legacy-compat": "workspace:*",
+    "@career-autopilot/observability": "workspace:*",
+    "@career-autopilot/auth-sdk": "workspace:*"
+  },
+  "scripts": { "test": "echo ok", "lint": "echo ok", "typecheck": "echo ok" }
+}

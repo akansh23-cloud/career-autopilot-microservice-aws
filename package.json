@@ -1,0 +1,27 @@
+{
+  "name": "career-autopilot-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Career Autopilot \u2014 production microservices monorepo (strangler migration of the monolith).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "docker compose -f infra/docker-compose/local.yml up --build",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:bff": "pnpm --filter @career-autopilot/bff test",
+    "smoke": "node scripts/smoke/smoke.mjs",
+    "build:web": "pnpm --filter @career-autopilot/web build",
+    "sync:legacy-ui": "node scripts/sync-legacy-ui.mjs",
+    "seed:dev": "node scripts/seed-dev/seed.mjs",
+    "aws:fargate:list": "node scripts/aws-fargate/list-components.mjs infra/aws-fargate/service-manifest.json all",
+    "aws:fargate:build-push": "./scripts/aws-fargate/build-push-all.sh all"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0"
+  }
+}

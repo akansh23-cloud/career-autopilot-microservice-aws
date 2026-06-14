@@ -1,0 +1,2 @@
+Skeleton chart. The authoritative manifests live in infra/k8s (kustomize).
+Port them into templates/ when Helm-based delivery is adopted.

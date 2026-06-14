@@ -1,0 +1,9 @@
+openapi: 3.0.3
+info: { title: support-service, version: 1.0.0, description: "FAQs, KB-grounded support chat, support tickets. Byte-compatible with monolith routes." }
+paths:
+  /support/faqs: { get: { summary: FAQ list + quick actions, responses: { "200": { description: "{quickActions,faqs,categories}" } } } }
+  /support/chat: { post: { summary: KB-grounded chat (FAQ match → grounded AI → ticket suggestion), responses: { "200": { description: "{source,reply,...}" }, "400": { description: empty_message }, "500": { description: support_chat_failed } } } }
+  /support/tickets: { post: { summary: Create ticket (works even without DB), responses: { "200": { description: ok }, "400": { description: missing_fields } } } }
+  /support/tickets/my: { get: { summary: List my tickets, responses: { "200": { description: "{ok,dbEnabled,tickets}" }, "401": { description: auth_required } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

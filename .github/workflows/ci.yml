@@ -1,0 +1,156 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      # TODO(repro): once a root pnpm-lock.yaml is generated & committed (see
+      #   docs/migration/SPRINT_A_CLEANUP_REPORT.md § lockfile), switch the two
+      #   workspace installs below to `pnpm install --frozen-lockfile`.
+      - run: pnpm install --no-frozen-lockfile
+      - name: Syntax sweep (node --check on every JS file)
+        run: |
+          set -e
+          find apps services workers packages scripts -name '*.js' -o -name '*.mjs' | grep -v node_modules | grep -v '/dist/' | while read f; do node --check "$f"; done
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Unit + contract tests (all workspaces)
+        run: pnpm test
+      - name: Monolith's original test suite (regression gate)
+        working-directory: legacy/monolith
+        run: |
+          npm ci --no-audit --no-fund    # reproducible: monolith ships package-lock.json
+          npm test
+      - name: Build web
+        run: pnpm build:web
+      - name: Upload web dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: verify
+    services:
+      mongo:
+        image: mongo:7
+        ports: ["27017:27017"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: pnpm }
+      - run: pnpm install --no-frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with: { name: web-dist, path: apps/web/dist }
+      - name: Install monolith deps
+        working-directory: legacy/monolith
+        run: npm ci --no-audit --no-fund    # reproducible: monolith ships package-lock.json
+      - name: Boot stack (monolith + 16 services + BFF) and run smoke
+        env:
+          MONGODB_URI: mongodb://localhost:27017/career-autopilot
+          SESSION_SECRET: ci-secret
+          ALLOW_DEV_LOGIN: "1"
+        run: |
+          set -e
+          node legacy/monolith/server.js & echo $! >> pids
+          AUTH_SERVICE_PORT=4001    node services/auth-service/src/server.js & echo $! >> pids
+          PROFILE_SERVICE_PORT=4002 node services/profile-service/src/server.js & echo $! >> pids
+          RESUME_SERVICE_PORT=4003  node services/resume-service/src/server.js & echo $! >> pids
+          JOBS_SERVICE_PORT=4004    node services/jobs-service/src/server.js & echo $! >> pids
+          TRACKER_SERVICE_PORT=4005 node services/tracker-service/src/server.js & echo $! >> pids
+          PROJECT_SERVICE_PORT=4006 node services/project-service/src/server.js & echo $! >> pids
+          MARKETPLACE_SERVICE_PORT=4007 node services/marketplace-service/src/server.js & echo $! >> pids
+          PATENT_SERVICE_PORT=4008 node services/patent-service/src/server.js & echo $! >> pids
+          CAREER_INTELLIGENCE_SERVICE_PORT=4009 node services/career-intelligence-service/src/server.js & echo $! >> pids
+          OUTREACH_SERVICE_PORT=4010 node services/outreach-service/src/server.js & echo $! >> pids
+          INTEGRATIONS_SERVICE_PORT=4011 node services/integrations-service/src/server.js & echo $! >> pids
+          BILLING_SERVICE_PORT=4012 node services/billing-service/src/server.js & echo $! >> pids
+          SUPPORT_SERVICE_PORT=4013 node services/support-service/src/server.js & echo $! >> pids
+          ADMIN_OPS_SERVICE_PORT=4014 node services/admin-ops-service/src/server.js & echo $! >> pids
+          NOTIFICATION_SERVICE_PORT=4015 node services/notification-service/src/server.js & echo $! >> pids
+          AI_ORCHESTRATOR_SERVICE_PORT=4016 node services/ai-orchestrator-service/src/server.js & echo $! >> pids
+          MONOLITH_URL=http://localhost:3000 \
+          AUTH_SERVICE_URL=http://localhost:4001 \
+          PROFILE_SERVICE_URL=http://localhost:4002 \
+          RESUME_SERVICE_URL=http://localhost:4003 \
+          JOBS_SERVICE_URL=http://localhost:4004 \
+          TRACKER_SERVICE_URL=http://localhost:4005 \
+          PROJECT_SERVICE_URL=http://localhost:4006 \
+          MARKETPLACE_SERVICE_URL=http://localhost:4007 \
+          PATENT_SERVICE_URL=http://localhost:4008 \
+          CAREER_INTELLIGENCE_SERVICE_URL=http://localhost:4009 \
+          OUTREACH_SERVICE_URL=http://localhost:4010 \
+          INTEGRATIONS_SERVICE_URL=http://localhost:4011 \
+          BILLING_SERVICE_URL=http://localhost:4012 \
+          SUPPORT_SERVICE_URL=http://localhost:4013 \
+          ADMIN_OPS_SERVICE_URL=http://localhost:4014 \
+          AI_ORCHESTRATOR_SERVICE_URL=http://localhost:4016 \
+          WEB_DIST_DIR=apps/web/dist \
+          node apps/bff/src/server.js & echo $! >> pids
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/gateway/routes >/dev/null && break; sleep 1; done
+          node scripts/smoke/smoke.mjs http://localhost:8080
+          xargs kill < pids || true
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        component:
+          - { name: bff, dockerfile: apps/bff/Dockerfile, context: "." }
+          - { name: monolith, dockerfile: legacy/monolith/Dockerfile, context: legacy/monolith }
+          - { name: auth-service, dockerfile: services/auth-service/Dockerfile, context: "." }
+          - { name: profile-service, dockerfile: services/profile-service/Dockerfile, context: "." }
+          - { name: resume-service, dockerfile: services/resume-service/Dockerfile, context: "." }
+          - { name: jobs-service, dockerfile: services/jobs-service/Dockerfile, context: "." }
+          - { name: tracker-service, dockerfile: services/tracker-service/Dockerfile, context: "." }
+          - { name: project-service, dockerfile: services/project-service/Dockerfile, context: "." }
+          - { name: marketplace-service, dockerfile: services/marketplace-service/Dockerfile, context: "." }
+          - { name: patent-service, dockerfile: services/patent-service/Dockerfile, context: "." }
+          - { name: career-intelligence-service, dockerfile: services/career-intelligence-service/Dockerfile, context: "." }
+          - { name: outreach-service, dockerfile: services/outreach-service/Dockerfile, context: "." }
+          - { name: integrations-service, dockerfile: services/integrations-service/Dockerfile, context: "." }
+          - { name: billing-service, dockerfile: services/billing-service/Dockerfile, context: "." }
+          - { name: support-service, dockerfile: services/support-service/Dockerfile, context: "." }
+          - { name: admin-ops-service, dockerfile: services/admin-ops-service/Dockerfile, context: "." }
+          - { name: notification-service, dockerfile: services/notification-service/Dockerfile, context: "." }
+          - { name: ai-orchestrator-service, dockerfile: services/ai-orchestrator-service/Dockerfile, context: "." }
+          - { name: notification-worker, dockerfile: workers/notification-worker/Dockerfile, context: "." }
+          - { name: cleanup-worker, dockerfile: workers/cleanup-worker/Dockerfile, context: "." }
+          - { name: ai-worker, dockerfile: workers/ai-worker/Dockerfile, context: "." }
+          - { name: document-parser-worker, dockerfile: workers/document-parser-worker/Dockerfile, context: "." }
+          - { name: github-sync-worker, dockerfile: workers/github-sync-worker/Dockerfile, context: "." }
+          - { name: job-refresh-worker, dockerfile: workers/job-refresh-worker/Dockerfile, context: "." }
+          - { name: job-verification-worker, dockerfile: workers/job-verification-worker/Dockerfile, context: "." }
+          - { name: prior-art-worker, dockerfile: workers/prior-art-worker/Dockerfile, context: "." }
+          - { name: project-package-worker, dockerfile: workers/project-package-worker/Dockerfile, context: "." }
+          - { name: resume-analysis-worker, dockerfile: workers/resume-analysis-worker/Dockerfile, context: "." }
+          - { name: resume-export-worker, dockerfile: workers/resume-export-worker/Dockerfile, context: "." }
+          - { name: starter-pack-worker, dockerfile: workers/starter-pack-worker/Dockerfile, context: "." }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -f ${{ matrix.component.dockerfile }} -t career-autopilot/${{ matrix.component.name }}:${{ github.sha }} ${{ matrix.component.context }}
+      # Push step intentionally omitted until a registry (ECR) is configured:
+      # - run: docker push ...

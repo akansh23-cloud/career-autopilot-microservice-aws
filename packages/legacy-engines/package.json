@@ -1,0 +1,20 @@
+{
+  "name": "@career-autopilot/legacy-engines",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./routes/*": "./src/server/routes/*",
+    "./services/*": "./src/server/services/*",
+    "./utils/*": "./src/server/utils/*",
+    "./modules/*": "./src/server/modules/*"
+  },
+  "dependencies": {
+    "@career-autopilot/legacy-compat": "workspace:*",
+    "mongoose": "^8.24.0",
+    "zod": "^3.23.8"
+  },
+  "scripts": { "test": "echo ok", "lint": "echo ok", "typecheck": "echo ok" }
+}

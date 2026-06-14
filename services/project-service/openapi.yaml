@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info: { title: project-service, version: 1.0.0, description: "Project OS / Project Studio: submissions, skill-XP, architecture, builder, workspace, creator, project store. Byte-compatible with monolith routes." }
+paths:
+  /api/projects/submit: { post: { summary: Submit a project (deterministic skill verification + XP), responses: { "200": { description: "{ok,id,...verification,db}" }, "400": { description: validation_error }, "401": { description: auth_required }, "500": { description: submit_failed } } } }
+  /api/projects/submissions: { get: { summary: List my submissions, responses: { "200": { description: "{ok,submissions,db}" }, "401": { description: auth_required } } } }
+  /api/skills/xp: { get: { summary: My skill-XP summary (project-owned — see README), responses: { "200": { description: "{ok,totalVerifiedXp,skills,...,db}" }, "401": { description: auth_required } } } }
+  /api/skills/verified: { get: { summary: Canonical verified-skills list, responses: { "200": { description: "{ok,verifiedSkills,db}" }, "401": { description: auth_required } } } }
+  /api/architecture/generate: { post: { summary: Deterministic architecture + Architecture Diagram OS spec, responses: { "200": { description: "{ok,architecture,architectureSpec,mermaidViews,validation,...}" }, "401": { description: auth_required }, "500": { description: architecture_failed } } } }
+  /api/projects/generate-roadmap: { post: { summary: Generate project roadmap (AI → template fallback), responses: { "200": { description: "{ok,project,generatedBy}" }, "401": { description: auth_required } } } }
+  /api/projects/generate-readme: { post: { summary: Generate README, responses: { "200": { description: "{ok,readme,generatedBy}" } } } }
+  /api/projects/generate-resume-bullets: { post: { summary: Generate resume bullets, responses: { "200": { description: "{ok,bullets,generatedBy}" } } } }
+  /api/projects/generate-linkedin-post: { post: { summary: Generate LinkedIn post, responses: { "200": { description: "{ok,post,generatedBy}" } } } }
+  /api/projects/generate-interview-prep: { post: { summary: Generate interview prep, responses: { "200": { description: "{ok,questions,generatedBy}" } } } }
+  /api/creator/discover: { post: { summary: Discover 5 ranked project ideas (AI → deterministic), responses: { "200": { description: "{ok,recommendations,generatedBy}" }, "401": { description: auth_required } } } }
+  /api/creator/validate: { post: { summary: Validate a project idea, responses: { "200": { description: "{ok,report,generatedBy}" } } } }
+  /api/creator/blueprint: { post: { summary: Product blueprint, responses: { "200": { description: "{ok,blueprint,generatedBy}" } } } }
+  /api/creator/ip: { post: { summary: IP-readiness assistant (not legal advice), responses: { "200": { description: "{ok,report,generatedBy}" } } } }
+  /api/creator/trends: { get: { summary: Optional external trend sources (best-effort), responses: { "200": { description: "{ok,github,productHunt,sources}" } } } }
+  /api/projects/analyze-github: { post: { summary: Public GitHub repo analysis (deterministic), responses: { "200": { description: "{ok,success,repo,...,githubScore}" }, "400": { description: bad_url } } } }
+  /api/projects/verify-live-link: { post: { summary: Live deployment link verification, responses: { "200": { description: "{ok,success,reachable,statusCode,...}" }, "400": { description: bad_url } } } }
+  /api/project-intelligence/{op}: { post: { summary: "Project Intelligence engine (recommend/why-build/explain/diagrams/feasibility/proof-checklist/blueprint/task-board/resume-output/similar/import-innovation-project); GET /config", responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/project-builder/{op}: { post: { summary: "Builder Mode (generate; GET/POST/EXPORT per projectId; progress)", responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/architecture/{op}: { post: { summary: "Architecture Diagram OS (spec/specs/validate/refine/export/meta)", responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/workspace/{op}: { post: { summary: "Project workspace (generate/templates; per-projectId tasks, recalculate, verify, codegen plan/preview, starter-pack generate/preview/download)", responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/projects/store: { get: { summary: "Project store (list/get/sync/progress)", responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

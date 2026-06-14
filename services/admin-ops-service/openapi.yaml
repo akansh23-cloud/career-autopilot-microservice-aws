@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info: { title: admin-ops-service, version: 1.0.0, description: "Ops health/readiness, admin error feed, admin user directory, DPDP account export + soft deletion. Byte-compatible with monolith routes." }
+paths:
+  /api/health: { get: { summary: Liveness (never touches DB), responses: { "200": { description: "{ok,db,ai,degraded,time}" } } } }
+  /api/ready: { get: { summary: Readiness (real DB ping), responses: { "200": { description: ready / degraded local-first }, "503": { description: db unreachable } } } }
+  /api/admin/errors: { get: { summary: Paginated error feed (admin), responses: { "200": { description: errors page }, "401": { description: auth_required }, "403": { description: forbidden } } } }
+  /api/admin/users: { get: { summary: Admin user directory (search/filter/sort/paginate), responses: { "200": { description: page } } } }
+  /api/admin/users/{id}: { get: { summary: User detail, responses: { "200": { description: detail }, "400": { description: bad_request }, "404": { description: not_found } } } }
+  /api/admin/users/{id}/visibility: { patch: { summary: Set recruiterVisible, responses: { "200": { description: ok }, "500": { description: failed }, "503": { description: db off } } } }
+  /api/admin/users/{id}/admin-notes: { patch: { summary: Set admin notes, responses: { "200": { description: ok } } } }
+  /api/admin/users/{id}/featured: { patch: { summary: Set featuredTalent, responses: { "200": { description: ok } } } }
+  /api/account/export: { get: { summary: DPDP full data export (attachment), responses: { "200": { description: export JSON }, "500": { description: export_failed } } } }
+  /api/account: { delete: { summary: "Soft delete + 7-day grace (requires {confirm:'DELETE'})", responses: { "200": { description: scheduled }, "400": { description: confirmation_required }, "500": { description: delete_failed } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }

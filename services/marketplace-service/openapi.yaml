@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info: { title: marketplace-service, version: 1.0.0, description: "Project Marketplace, Readiness, Recruiter candidates, and Networking/Referral OS. Scoring is deterministic; trust/XP/role-fit are recomputed server-side and never trusted from the client. Byte-compatible with monolith routes. Does NOT own /api/skills (project-owned)." }
+paths:
+  /api/marketplace/listings: { get: { summary: Browse listings (filters + deterministic score sort), responses: { "200": { description: "{ok,listings,db}" }, "401": { description: auth_required } } }, post: { summary: Create a listing, responses: { "200": { description: "{ok,...}" }, "400": { description: validation_error }, "401": { description: auth_required } } } }
+  /api/marketplace/listings/{id}: { get: { summary: Get a listing, responses: { "200": { description: ok }, "401": { description: auth_required } } }, delete: { summary: Delete my listing, responses: { "200": { description: ok } } } }
+  /api/marketplace/listings/{id}/save: { post: { summary: Toggle saved, responses: { "200": { description: ok } } } }
+  /api/marketplace/saved: { get: { summary: My saved listings, responses: { "200": { description: ok } } } }
+  /api/marketplace/listings/{id}/clone: { post: { summary: Clone a listing, responses: { "200": { description: ok } } } }
+  /api/marketplace/listings/{id}/apply: { post: { summary: Apply to collaborate, responses: { "200": { description: ok }, "400": { description: validation_error } } } }
+  /api/marketplace/listings/{id}/review: { post: { summary: Review a listing, responses: { "200": { description: ok }, "400": { description: validation_error } } } }
+  /api/marketplace/listings/{id}/{kind}: { post: { summary: "Engagement (shortlist|contact|report)", responses: { "200": { description: ok } } } }
+  /api/readiness: { get: { summary: Deterministic readiness score + categories, responses: { "200": { description: "{ok,readiness,categories,db}" }, "401": { description: auth_required } } } }
+  /api/recruiter/candidates: { get: { summary: Recruiter candidate search (admin only), responses: { "200": { description: ok }, "401": { description: auth_required }, "403": { description: admin_required } } } }
+  /api/network/profile: { put: { summary: Upsert my network profile (server-recomputed metrics), responses: { "200": { description: ok }, "401": { description: auth_required } } } }
+  /api/network/profile/{userId}: { get: { summary: View a network profile, responses: { "200": { description: ok } } } }
+  /api/network/leaderboards: { get: { summary: Leaderboards, responses: { "200": { description: ok } } } }
+  /api/network/candidates: { get: { summary: Candidate discovery, responses: { "200": { description: ok } } } }
+  /api/network/posts: { get: { summary: Community referral feed, responses: { "200": { description: ok } } }, post: { summary: Create referral post, responses: { "200": { description: ok }, "400": { description: validation_error } } } }
+  /api/network/posts/{id}: { delete: { summary: Delete my post, responses: { "200": { description: ok } } } }
+  /api/network/posts/{id}/report: { post: { summary: Report a post, responses: { "200": { description: ok } } } }
+  /api/network/requests: { post: { summary: Send a referral request (weekly plan limits), responses: { "200": { description: ok }, "400": { description: validation_error }, "429": { description: limit_reached } } } }
+  /api/network/shortlists: { get: { summary: My shortlists, responses: { "200": { description: ok } } }, post: { summary: Shortlist a candidate, responses: { "200": { description: ok } } } }
+  /healthz: { get: { summary: Liveness, responses: { "200": { description: ok } } } }
+  /readyz: { get: { summary: Readiness, responses: { "200": { description: ready } } } }
